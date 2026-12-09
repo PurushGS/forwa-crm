@@ -1,8 +1,20 @@
-import { Mail, MessageCircle, Phone } from "lucide-react";
+import { Mail, MessageCircle, MessageCircleOff, Phone } from "lucide-react";
 import { cn, formatPhone, phoneDigits } from "@/lib/utils";
 
-/** Inline call / WhatsApp / email chips, shown in tables and record headers. */
-export function QuickActions({ phone, email, size = "sm", onAction }: { phone?: unknown; email?: unknown; size?: "sm" | "md"; onAction?: (kind: "call" | "whatsapp" | "email") => void }) {
+/** Inline call / WhatsApp / email chips, shown in tables and record headers. `dnd` blocks WhatsApp and flags calls. */
+export function QuickActions({
+  phone,
+  email,
+  size = "sm",
+  dnd,
+  onAction,
+}: {
+  phone?: unknown;
+  email?: unknown;
+  size?: "sm" | "md";
+  dnd?: boolean;
+  onAction?: (kind: "call" | "whatsapp" | "email") => void;
+}) {
   const p = typeof phone === "string" && phone ? phone : null;
   const e = typeof email === "string" && email ? email : null;
   if (!p && !e) return null;
@@ -14,11 +26,21 @@ export function QuickActions({ phone, email, size = "sm", onAction }: { phone?: 
   return (
     <span className="inline-flex items-center gap-1" onClick={(ev) => ev.stopPropagation()}>
       {p && (
-        <a href={`tel:${p}`} title={`Call ${formatPhone(p)}`} className={cn(cls, "hover:border-sky-300 hover:bg-sky-50 hover:text-sky-700 dark:hover:bg-sky-900/40")} onClick={() => onAction?.("call")}>
+        <a
+          href={`tel:${p}`}
+          title={dnd ? `On DND: call ${formatPhone(p)} only for service or transactional reasons` : `Call ${formatPhone(p)}`}
+          className={cn(cls, dnd ? "border-warning/50 bg-warning-soft text-warning" : "hover:border-sky-300 hover:bg-sky-50 hover:text-sky-700 dark:hover:bg-sky-900/40")}
+          onClick={() => onAction?.("call")}
+        >
           <Phone className={icon} />
         </a>
       )}
-      {p && (
+      {p && dnd && (
+        <span title="On DND: WhatsApp is blocked" aria-disabled className={cn(cls, "cursor-not-allowed opacity-50")}>
+          <MessageCircleOff className={icon} />
+        </span>
+      )}
+      {p && !dnd && (
         <a
           href={`https://wa.me/${phoneDigits(p)}`}
           target="_blank"

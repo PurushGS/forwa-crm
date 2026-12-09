@@ -8,12 +8,13 @@ import { Button, EmptyState, Input, Kbd, PageHeader, Select } from "@/components
 import { api } from "@/lib/api-client";
 import type { ViewFilter, ViewSort } from "@/lib/types";
 import { useApi } from "@/lib/use-api";
-import { formatNumber, formatTotal } from "@/lib/utils";
+import { cn, formatNumber, formatTotal } from "@/lib/utils";
 import { useApp } from "../app-context";
 import { ObjectIcon } from "../object-icon";
 import { DataTable } from "./data-table";
 import { FilterBar } from "./filter-builder";
 import { parseSort } from "./query";
+import { browserTimeZone, quickFilters, SF } from "../sales/sales";
 import { CreateRecordDrawer } from "./record-form";
 
 const PAGE_SIZES = [25, 50, 100];
@@ -46,7 +47,13 @@ export function RecordListPage({ objectKey }: { objectKey: string }) {
   // List state lives in the URL so views are linkable and survive reloads.
   const q = params.get("q") ?? "";
   const filters = useMemo(() => parseFilters(params.get("filters")), [params]);
-  const sort = parseSort(params.get("sort"));
+  const quick = params.get("quick");
+  const quickList = useMemo(() => (object ? quickFilters(object) : []), [object]);
+  const activeQuick = quickList.find((c) => c.key === quick) ?? null;
+  // Follow-up chips read best soonest-first unless the user picked a sort.
+  const sort = parseSort(params.get("sort")) ?? (activeQuick && ["due_today", "overdue"].includes(activeQuick.key) ? { field: SF.nextFollowUpAt, dir: "asc" as const } : null);
+  const tz = useMemo(() => browserTimeZone(), []);
+  const requestFilters = useMemo(() => [...filters, ...(activeQuick?.filters ?? [])], [filters, activeQuick]);
   const page = Math.max(1, Number(params.get("page")) || 1);
   const pageSize = PAGE_SIZES.includes(Number(params.get("pageSize"))) ? Number(params.get("pageSize")) : 50;
 
@@ -86,8 +93,8 @@ export function RecordListPage({ objectKey }: { objectKey: string }) {
   }, [can]);
 
   const sortParam = sort ? `${sort.field}:${sort.dir}` : undefined;
-  const listKey = object ? `records:${objectKey}:list:${JSON.stringify({ q, filters, sortParam, page, pageSize })}` : null;
-  const list = useApi(listKey, () => api.records.list(objectKey, { q, filters, sort: sortParam, page, pageSize }));
+  const listKey = object ? `records:${objectKey}:list:${JSON.stringify({ q, filters: requestFilters, sortParam, page, pageSize, tz })}` : null;
+  const list = useApi(listKey, () => api.records.list(objectKey, { q, filters: requestFilters, sort: sortParam, page, pageSize, tz }));
 
   if (!object) {
     return objects.length ? (
@@ -108,7 +115,7 @@ export function RecordListPage({ objectKey }: { objectKey: string }) {
   const pages = Math.max(1, Math.ceil(total / pageSize));
   const from = total === 0 ? 0 : (page - 1) * pageSize + 1;
   const to = Math.min(total, page * pageSize);
-  const filtered = filters.length > 0 || !!q;
+  const filtered = requestFilters.length > 0 || !!q;
 
   return (
     <>
@@ -126,7 +133,7 @@ export function RecordListPage({ objectKey }: { objectKey: string }) {
               </Link>
             )}
             {can("records.export") && (
-              <a href={api.objects.exportUrl(object.key, { q, filters })} download>
+              <a href={api.objects.exportUrl(object.key, { q, filters: requestFilters, tz })} download>
                 <Button size="sm" variant="ghost">
                   <Download className="size-3.5" />
                   <span className="hidden sm:inline">Export</span>
@@ -151,6 +158,27 @@ export function RecordListPage({ objectKey }: { objectKey: string }) {
           <Input ref={searchRef} value={search} onChange={(e) => setSearch(e.target.value)} placeholder={`Search ${object.pluralLabel.toLowerCase()}`} className="h-7 pr-8 pl-8" />
           {!search && <Kbd className="absolute top-1/2 right-1.5 -translate-y-1/2">/</Kbd>}
         </div>
+        {quickList.length > 0 && (
+          <div className="flex flex-wrap items-center gap-1" role="group" aria-label="Quick filters">
+            {quickList.map((c) => (
+              <button
+                key={c.key}
+                aria-pressed={activeQuick?.key === c.key}
+                onClick={() => setParams({ quick: activeQuick?.key === c.key ? null : c.key, page: null })}
+                className={cn(
+                  "h-7 rounded-full border px-2.5 text-[12.5px] font-medium transition-colors",
+                  activeQuick?.key === c.key
+                    ? c.key === "overdue"
+                      ? "border-danger bg-danger-soft text-danger"
+                      : "border-accent bg-accent-soft text-accent"
+                    : "border-border text-fg-muted hover:border-border-strong hover:text-fg",
+                )}
+              >
+                {c.label}
+              </button>
+            ))}
+          </div>
+        )}
         <FilterBar object={object} filters={filters} onChange={(f) => setParams({ filters: f.length ? JSON.stringify(f) : null, page: null })} />
       </div>
 
@@ -178,7 +206,7 @@ export function RecordListPage({ objectKey }: { objectKey: string }) {
                   size="sm"
                   onClick={() => {
                     setSearch("");
-                    setParams({ q: null, filters: null, page: null });
+                    setParams({ q: null, filters: null, quick: null, page: null });
                   }}
                 >
                   Clear filters

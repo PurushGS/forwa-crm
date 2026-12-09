@@ -13,7 +13,7 @@ beforeAll(async () => {
       { data: { name: "Alpha", email: "a@x.com", stage: "new", deal_value: 100, city: "Pune" } },
       { data: { name: "Beta", email: "b@x.com", stage: "won", deal_value: 5000, city: "Delhi" } },
       { data: { name: "Gamma", email: "c@x.com", stage: "won", deal_value: 900 } },
-      { data: { name: "O'Brien; drop table records;--", email: "d@x.com", stage: "lost" } },
+      { data: { name: "O'Brien; drop table records;--", email: "d@x.com", stage: "lost", lost_reason: "other" } },
     ],
     { mode: "create", source: "test" },
   );

@@ -44,7 +44,7 @@ export type FieldDef = {
   key: string;
   label: string;
   type: FieldType;
-  config: { options?: FieldOption[]; targetObject?: string; currency?: string };
+  config: { options?: FieldOption[]; targetObject?: string; currency?: string; readOnly?: boolean; deprecated?: boolean };
   required: boolean;
   isUnique: boolean;
   isSystem: boolean;
@@ -97,7 +97,9 @@ export type FilterOp =
   | "lt"
   | "lte"
   | "is_empty"
-  | "not_empty";
+  | "not_empty"
+  | "due_today"
+  | "overdue";
 
 export type ViewFilter = { field: string; op: FilterOp; value?: unknown };
 export type ViewSort = { field: string; dir: "asc" | "desc" };

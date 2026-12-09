@@ -114,6 +114,9 @@ function FieldDialog({ object, field, open, onClose, onSaved }: { object: Object
     e.preventDefault();
     setSaving(true);
     const config = {
+      // Server-managed flags survive a label/options edit.
+      ...(field?.config.readOnly ? { readOnly: true } : {}),
+      ...(field?.config.deprecated ? { deprecated: true } : {}),
       ...(hasOptions ? { options } : {}),
       ...(type === "relation" ? { targetObject } : {}),
       ...(type === "currency" ? { currency } : {}),
@@ -283,6 +286,8 @@ export function FieldsSettings() {
                   {f.required && <Badge tone="amber">required</Badge>}
                   {f.isUnique && <Badge tone="teal">unique</Badge>}
                   {f.key === object.primaryField && <Badge tone="indigo">primary</Badge>}
+                  {f.config.readOnly && <Badge tone="slate">read-only</Badge>}
+                  {f.config.deprecated && <Badge tone="slate">deprecated</Badge>}
                 </div>
                 <div className="mt-0.5 flex items-center gap-2 text-[12px] text-fg-muted">
                   <code className="font-mono">{f.key}</code>

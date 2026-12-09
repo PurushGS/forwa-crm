@@ -104,7 +104,8 @@ export function DetailsPanel({
   readOnly?: boolean;
   onSave: (patch: Record<string, unknown>) => Promise<void>;
 }) {
-  const fields = sortedFields(object.fields).filter((f) => f.type !== "stage");
+  // Deprecated fields keep their data but drop out of the panel once empty.
+  const fields = sortedFields(object.fields).filter((f) => f.type !== "stage" && (!f.config.deprecated || record.data[f.key] != null));
   return (
     <div>
       {fields.map((f) => (
@@ -112,7 +113,7 @@ export function DetailsPanel({
           key={`${f.key}:${record.updatedAt}`}
           field={f}
           value={record.data[f.key]}
-          readOnly={readOnly}
+          readOnly={readOnly || f.config.readOnly || f.config.deprecated}
           onSave={async (v) => {
             try {
               await onSave({ [f.key]: v });

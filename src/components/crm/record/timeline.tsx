@@ -16,13 +16,15 @@ import {
   Webhook,
   Workflow,
 } from "lucide-react";
-import { Avatar, Button, Skeleton, Textarea, toast } from "@/components/ui";
+import { Avatar, Badge, Button, Segmented, Skeleton, Textarea, toast, toTone } from "@/components/ui";
 import { api } from "@/lib/api-client";
 import type { Activity, ActivityType, FieldDef, ObjectDef } from "@/lib/types";
-import { useApi } from "@/lib/use-api";
+import { invalidate, useApi } from "@/lib/use-api";
 import { cn, errorMessage, formatDateTime, timeAgo } from "@/lib/utils";
 import { useApp } from "../app-context";
 import { FieldValue } from "../fields";
+import { LogCallComposer } from "../sales/log-call";
+import { fieldOf, followUpLabel, SF } from "../sales/sales";
 
 const ICON: Record<ActivityType, React.ComponentType<{ className?: string }>> = {
   created: Plus,
@@ -109,9 +111,33 @@ function Summary({ a, object }: { a: Activity; object: ObjectDef }) {
     }
     case "deleted":
       return <span>deleted this record</span>;
+    case "call":
+      return <CallSummary a={a} object={object} />;
+    case "whatsapp":
+      return <span>sent a WhatsApp{p.dndOverride ? <Badge tone="red" className="ml-1.5">DND override</Badge> : null}</span>;
     default:
-      return <span>logged {a.type === "note" ? "a note" : a.type === "call" ? "a call" : `a${/^[aeiou]/.test(a.type) ? "n" : ""} ${a.type}`}</span>;
+      return <span>logged {a.type === "note" ? "a note" : `a${/^[aeiou]/.test(a.type) ? "n" : ""} ${a.type}`}</span>;
   }
+}
+
+/** "logged a call · [Busy] · 2m 10s · next follow-up tomorrow 10:00 AM" */
+function CallSummary({ a, object }: { a: Activity; object: ObjectDef }) {
+  const p = a.payload ?? {};
+  const field = fieldOf(object, SF.lastDisposition);
+  const value = typeof p.disposition === "string" ? p.disposition : null;
+  const option = value ? field?.config.options?.find((o) => o.value === value) : undefined;
+  const label = option?.label ?? (typeof p.dispositionLabel === "string" ? p.dispositionLabel : value);
+  const secs = Number(p.durationSec ?? p.duration);
+  const next = followUpLabel(p.nextFollowUpAt);
+  return (
+    <span className="inline-flex flex-wrap items-center gap-1.5">
+      logged a call
+      {label && <Badge tone={toTone(option?.color)}>{label}</Badge>}
+      {typeof p.subDisposition === "string" && p.subDisposition && <span className="text-fg-subtle">· {p.subDisposition}</span>}
+      {Number.isFinite(secs) && secs > 0 && <span className="text-fg-subtle tabular-nums">· {secs >= 60 ? `${Math.floor(secs / 60)}m ${secs % 60}s` : `${secs}s`}</span>}
+      {next && <span className="text-fg-subtle">· next follow-up {next.text}</span>}
+    </span>
+  );
 }
 
 function Composer({ object, recordId, onAdded }: { object: ObjectDef; recordId: string; onAdded: () => void }) {
@@ -160,16 +186,52 @@ const FILTERS = [
   { value: "audit", label: "Changes" },
 ] as const;
 
-export function Timeline({ object, recordId, canWrite }: { object: ObjectDef; recordId: string; canWrite: boolean }) {
+export function Timeline({ object, recordId, canWrite, dnd }: { object: ObjectDef; recordId: string; canWrite: boolean; dnd?: boolean }) {
   const key = `activities:${object.key}:${recordId}`;
   const { data, loading, reload } = useApi(key, () => api.records.activities(object.key, recordId).then((r) => r.data));
   const [filter, setFilter] = useState<(typeof FILTERS)[number]["value"]>("all");
+  const dispositionField = fieldOf(object, SF.lastDisposition);
+  // Logging a call is the counsellor's main action, so it is the default composer where dispositions exist.
+  const [mode, setMode] = useState<"call" | "note">(dispositionField ? "call" : "note");
   const conversational: ActivityType[] = ["note", "call", "email", "whatsapp", "meeting"];
   const items = (data ?? []).filter((a) => (filter === "all" ? true : filter === "notes" ? conversational.includes(a.type) : !conversational.includes(a.type)));
 
   return (
     <div className="space-y-4">
-      {canWrite && <Composer object={object} recordId={recordId} onAdded={reload} />}
+      {canWrite &&
+        (dispositionField ? (
+          <div className="rounded-xl border border-border bg-surface">
+            <div className="flex items-center px-3 pt-2.5">
+              <Segmented
+                value={mode}
+                onChange={setMode}
+                items={[
+                  { value: "call", label: <><Phone className="size-3.5" /> Log call</> },
+                  { value: "note", label: <><NotebookPen className="size-3.5" /> Note</> },
+                ]}
+              />
+            </div>
+            {mode === "call" ? (
+              <LogCallComposer
+                object={object}
+                field={dispositionField}
+                recordId={recordId}
+                dnd={dnd}
+                onLogged={() => {
+                  reload();
+                  invalidate(`record:${object.key}:${recordId}`);
+                  invalidate(`records:${object.key}`);
+                }}
+              />
+            ) : (
+              <div className="p-2">
+                <Composer object={object} recordId={recordId} onAdded={reload} />
+              </div>
+            )}
+          </div>
+        ) : (
+          <Composer object={object} recordId={recordId} onAdded={reload} />
+        ))}
       <div className="flex items-center gap-1">
         {FILTERS.map((f) => (
           <button

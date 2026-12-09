@@ -67,6 +67,8 @@ export type RecordQuery = {
   page?: number;
   pageSize?: number;
   viewId?: string;
+  /** IANA zone for the due_today / overdue filter ops (server default Asia/Kolkata). */
+  tz?: string;
 };
 
 const recordQs = (query: RecordQuery) =>
@@ -77,6 +79,7 @@ const recordQs = (query: RecordQuery) =>
     page: query.page,
     pageSize: query.pageSize,
     viewId: query.viewId,
+    tz: query.tz,
   });
 
 const obj = (key: string) => `/api/v1/objects/${encodeURIComponent(key)}`;
@@ -122,6 +125,7 @@ export const api = {
         q: query.q,
         viewId: query.viewId,
         filters: filters.length ? JSON.stringify(filters) : undefined,
+        tz: query.tz,
       })}`;
     },
   },
@@ -134,7 +138,7 @@ export const api = {
       request<CrmRecord>(`${obj(objectKey)}/records/${id}`, { method: "PATCH", body: json(input) }),
     remove: (objectKey: string, id: string) => request<void>(`${obj(objectKey)}/records/${id}`, { method: "DELETE" }),
     activities: (objectKey: string, id: string) => request<Activity[]>(`${obj(objectKey)}/records/${id}/activities`),
-    addActivity: (objectKey: string, id: string, input: { type: string; body: string; payload?: Record<string, unknown> }) =>
+    addActivity: (objectKey: string, id: string, input: { type: string; body: string; payload?: Record<string, unknown>; override?: boolean }) =>
       request<Activity>(`${obj(objectKey)}/records/${id}/activities`, { method: "POST", body: json(input) }),
   },
 

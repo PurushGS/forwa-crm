@@ -35,6 +35,8 @@ export const OP_LABEL: Record<FilterOp, string> = {
   lte: "≤",
   is_empty: "is empty",
   not_empty: "is not empty",
+  due_today: "is due today",
+  overdue: "is overdue",
 };
 
 export function opsFor(field: FieldDef): FilterOp[] {
@@ -44,7 +46,9 @@ export function opsFor(field: FieldDef): FilterOp[] {
       return ["eq", "neq", "gt", "gte", "lt", "lte", "is_empty", "not_empty"];
     case "date":
     case "datetime":
-      return ["gte", "lte", "gt", "lt", "eq", "is_empty", "not_empty"];
+      return field.key === "createdAt" || field.key === "updatedAt"
+        ? ["gte", "lte", "gt", "lt", "eq", "is_empty", "not_empty"]
+        : ["gte", "lte", "gt", "lt", "eq", "due_today", "overdue", "is_empty", "not_empty"];
     case "select":
     case "stage":
     case "user":
@@ -59,7 +63,7 @@ export function opsFor(field: FieldDef): FilterOp[] {
   }
 }
 
-export const opNeedsValue = (op: FilterOp) => op !== "is_empty" && op !== "not_empty";
+export const opNeedsValue = (op: FilterOp) => !["is_empty", "not_empty", "due_today", "overdue"].includes(op);
 
 export const parseSort = (sort: string | undefined | null) => {
   if (!sort) return null;

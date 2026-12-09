@@ -7,6 +7,8 @@ import type { CrmRecord, FieldDef, ObjectDef, ViewSort } from "@/lib/types";
 import { cn, formatDateTime, timeAgo } from "@/lib/utils";
 import { FieldValue, recordTitle } from "../fields";
 import { firstOfType, QuickActions } from "../quick-actions";
+import { DndBadge } from "../sales/badges";
+import { followUpLabel, isDnd, SF } from "../sales/sales";
 import { allFields } from "./query";
 
 function Cell({ field, record }: { field: FieldDef; record: CrmRecord }) {
@@ -26,6 +28,15 @@ function Cell({ field, record }: { field: FieldDef; record: CrmRecord }) {
         {timeAgo(v)}
       </span>
     );
+  }
+  if (field.key === SF.nextFollowUpAt && field.type === "datetime") {
+    const f = followUpLabel(record.data[field.key]);
+    if (f)
+      return (
+        <span className={cn("tabular-nums", f.overdue ? "font-medium text-danger" : f.today ? "font-medium text-warning" : "")} title={formatDateTime(String(record.data[field.key]))}>
+          {f.text}
+        </span>
+      );
   }
   return <FieldValue field={field} value={record.data[field.key]} compact />;
 }
@@ -114,9 +125,12 @@ export function DataTable({
             <tr key={r.id} onClick={() => router.push(`/o/${object.key}/${r.id}`)} className="group cursor-pointer">
               <td className="sticky left-0 z-[5] h-11 border-b border-border bg-surface pr-3 pl-5 group-hover:bg-hover">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="truncate font-medium">{recordTitle(r, object.primaryField)}</span>
+                  <span className="flex min-w-0 items-center gap-1.5">
+                    <span className="truncate font-medium">{recordTitle(r, object.primaryField)}</span>
+                    {isDnd(r) && <DndBadge />}
+                  </span>
                   <span className="opacity-0 transition-opacity group-hover:opacity-100">
-                    <QuickActions phone={firstOfType(r.data, object.fields, "phone")} email={firstOfType(r.data, object.fields, "email")} />
+                    <QuickActions phone={firstOfType(r.data, object.fields, "phone")} email={firstOfType(r.data, object.fields, "email")} dnd={isDnd(r)} />
                   </span>
                 </div>
               </td>

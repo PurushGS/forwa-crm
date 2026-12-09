@@ -13,6 +13,9 @@ import { useApp } from "../app-context";
 import { recordTitle, stageField } from "../fields";
 import { ObjectIcon } from "../object-icon";
 import { firstOfType, QuickActions } from "../quick-actions";
+import { SalesHeaderBadges } from "../sales/badges";
+import { LostReasonDialog } from "../sales/lost-reason-dialog";
+import { fieldOf, isDnd, SF } from "../sales/sales";
 import { DetailsPanel } from "./details-panel";
 import { StageBar } from "./stage-bar";
 import { Timeline } from "./timeline";
@@ -68,6 +71,7 @@ export function RecordPage({ objectKey, id }: { objectKey: string; id: string })
   const { data: record, error, loading } = useApi(object ? key : null, () => api.records.get(objectKey, id).then((r) => r.data));
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [lostStage, setLostStage] = useState<{ value: string; label: string } | null>(null);
 
   if (!object) return objects.length ? <EmptyState className="flex-1" title="Not found" /> : <div className="flex-1" />;
   if (error) {
@@ -86,6 +90,7 @@ export function RecordPage({ objectKey, id }: { objectKey: string; id: string })
 
   const canWrite = can("records.write");
   const stage = stageField(object.fields);
+  const reasonField = fieldOf(object, SF.lostReason);
 
   const update = async (patch: { data?: Record<string, unknown>; ownerId?: string | null }) => {
     const res = await api.records.update(objectKey, id, patch);
@@ -131,6 +136,7 @@ export function RecordPage({ objectKey, id }: { objectKey: string; id: string })
               size="md"
               phone={firstOfType(record.data, object.fields, "phone")}
               email={firstOfType(record.data, object.fields, "email")}
+              dnd={isDnd(record)}
             />
           )}
           <div className="ml-auto flex items-center gap-1.5">
@@ -148,6 +154,7 @@ export function RecordPage({ objectKey, id }: { objectKey: string; id: string })
             )}
           </div>
         </div>
+        {record && <SalesHeaderBadges object={object} record={record} />}
         {stage && record && (
           <div className="mt-4">
             <StageBar
@@ -156,6 +163,9 @@ export function RecordPage({ objectKey, id }: { objectKey: string; id: string })
               disabled={!canWrite}
               onChange={(v) => {
                 if (v === record.data[stage.key]) return;
+                const option = stage.config.options?.find((o) => o.value === v);
+                // Lost needs a reason (the server enforces it); ask for it instead of failing the move.
+                if (option?.category === "lost" && reasonField) return setLostStage({ value: v, label: option.label });
                 update({ data: { [stage.key]: v } }).catch((e) => toast.error(errorMessage(e)));
               }}
             />
@@ -166,7 +176,7 @@ export function RecordPage({ objectKey, id }: { objectKey: string; id: string })
       <div className="grid gap-0 lg:grid-cols-[minmax(0,1fr)_24rem]">
         <section className="min-w-0 px-5 py-5 lg:border-r lg:border-border">
           <h2 className="mb-3 text-[13px] font-semibold">Activity</h2>
-          <Timeline object={object} recordId={id} canWrite={canWrite} />
+          <Timeline object={object} recordId={id} canWrite={canWrite} dnd={!!record && isDnd(record)} />
         </section>
         <aside className="order-first border-b border-border px-5 py-5 lg:order-none lg:border-b-0">
           <h2 className="mb-2 text-[13px] font-semibold">Details</h2>
@@ -181,6 +191,22 @@ export function RecordPage({ objectKey, id }: { objectKey: string; id: string })
           )}
         </aside>
       </div>
+
+      {lostStage && reasonField && stage && (
+        <LostReasonDialog
+          open
+          stageLabel={lostStage.label}
+          reasonField={reasonField}
+          noteField={fieldOf(object, SF.lostReasonNote)}
+          initialReason={(record?.data[SF.lostReason] as string | undefined) ?? null}
+          onClose={() => setLostStage(null)}
+          onConfirm={async (reason, note) => {
+            await update({ data: { [stage.key]: lostStage.value, [SF.lostReason]: reason, ...(note ? { [SF.lostReasonNote]: note } : {}) } });
+            setLostStage(null);
+            toast.success(`Marked as ${lostStage.label.toLowerCase()}`);
+          }}
+        />
+      )}
 
       <Dialog
         open={confirmDelete}
