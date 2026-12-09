@@ -13,6 +13,8 @@ export const PERMISSIONS = [
   "users.manage",
   "integrations.manage",
   "views.manage_shared",
+  /** Read the audit log (F4 endpoints). Admin only by default. */
+  "audit.read",
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 
@@ -52,5 +54,5 @@ export function assertCan(actor: Actor, permission: Permission) {
   if (!can(actor, permission)) throw forbidden();
 }
 
-/** Built-in defaults for a role key (no workspace lookup). Prefer `permissionsOf(actor)`. */
+/** Built-in defaults for a role key (no workspace lookup). Prefer `permissionsOf(actor)`; kept for callers such as the MCP server. */
 export const permissionsFor = (role: Role): Permission[] => DEFAULT_ROLES[role]?.permissions ?? [];

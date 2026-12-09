@@ -1,4 +1,4 @@
-import { and, asc, eq, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import { z } from "zod";
 import type { Actor } from "../../auth/actor";
 import { assertCan, DEFAULT_ROLES, PERMISSIONS, type Permission } from "../../auth/policy";
@@ -69,6 +69,16 @@ export async function seedDefaultRoles(tx: DbOrTx, workspaceId: string) {
     .insert(roles)
     .values(Object.entries(DEFAULT_ROLES).map(([key, d]) => ({ workspaceId, key, name: d.name, permissions: [...d.permissions], recordScope: d.scope, isSystem: true })))
     .onConflictDoNothing();
+}
+
+/** Active users of the workspace whose role currently grants `permission` (e.g. notify everyone with audit.read). */
+export async function usersWithPermission(workspaceId: string, permission: Permission): Promise<{ id: string; name: string; email: string; role: string }[]> {
+  const keys = (await listRoleDefs(workspaceId)).filter((r) => r.permissions.includes(permission)).map((r) => r.key);
+  if (!keys.length) return [];
+  return db
+    .select({ id: users.id, name: users.name, email: users.email, role: users.role })
+    .from(users)
+    .where(and(eq(users.workspaceId, workspaceId), eq(users.active, true), inArray(users.role, keys)));
 }
 
 // ---------- admin CRUD ----------

@@ -15,7 +15,10 @@ export type Actor = {
   permissions?: readonly Permission[];
   /** Which records the actor sees: own / team / all. Absent means the role's current scope (looked up). */
   scope?: RecordScope;
-  /** The acting user's team; undefined means "not resolved yet" (looked up when needed). */
+  /**
+   * The acting team: the user's team for sessions, or a team-scoped API key's team. null = no team;
+   * undefined = not resolved yet (looked up from users when needed). Team scope uses it for key actors.
+   */
   teamId?: string | null;
 };
 

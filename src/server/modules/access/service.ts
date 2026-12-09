@@ -40,7 +40,11 @@ export async function teamOf(actor: Actor): Promise<string | null> {
  */
 export function ownerScope(actor: Actor, scope: RecordScope, column: SQL): SQL {
   if (scope === "all") return sql`true`;
-  if (!actor.userId) return sql`false`;
+  if (!actor.userId) {
+    // User-less actors (API keys): team scope means the key's team members; own scope sees nothing.
+    if (scope === "team" && actor.teamId) return sql`${column} in (select m.id from users m where m.workspace_id = ${actor.workspaceId} and m.team_id = ${actor.teamId})`;
+    return sql`false`;
+  }
   if (scope === "own") return sql`${column} = ${actor.userId}`;
   return sql`(${column} = ${actor.userId} or ${column} in (
     select m.id from users m where m.workspace_id = ${actor.workspaceId} and m.team_id in (
