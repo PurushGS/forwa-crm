@@ -4,11 +4,24 @@ import type { Actor } from "../../auth/actor";
 import { can } from "../../auth/policy";
 import type { ViewFilter, ViewSort } from "../../db/schema";
 import { AppError, badRequest } from "../../lib/errors";
+import { DEFAULT_TIME_ZONE, localDate, startOfLocalDay } from "../../lib/tz";
 import type { FieldDef, ObjectDef } from "../metadata/service";
 import { normalizeValue } from "./values";
 
-export const FILTER_OPS = ["eq", "neq", "contains", "not_contains", "in", "nin", "gt", "gte", "lt", "lte", "is_empty", "not_empty"] as const;
+export const FILTER_OPS = ["eq", "neq", "contains", "not_contains", "in", "nin", "gt", "gte", "lt", "lte", "is_empty", "not_empty", "due_today", "overdue"] as const;
 export type FilterOp = (typeof FILTER_OPS)[number];
+
+/** Ops that take no value. */
+const VALUELESS: FilterOp[] = ["is_empty", "not_empty", "due_today", "overdue"];
+
+/**
+ * Relative date ops, resolved at query time in the caller's time zone (date and datetime fields only):
+ *   overdue    datetime: before now;               date: before today
+ *   due_today  datetime: from now to end of today; date: today
+ * They partition the timeline, so "Overdue" and "Due today" never count the same record twice.
+ */
+export type FilterContext = { tz: string; now: Date };
+const defaultContext = (): FilterContext => ({ tz: DEFAULT_TIME_ZONE, now: new Date() });
 
 export const filterSchema = z.object({ field: z.string().min(1), op: z.enum(FILTER_OPS), value: z.unknown().optional() });
 export const filtersSchema = z.array(filterSchema).max(50);
@@ -138,8 +151,22 @@ function optionArray(field: FieldDef, value: unknown): SQL {
   return sql`array[${sql.join(values, sql`, `)}]::text[]`;
 }
 
-function fieldCondition(field: FieldDef, op: FilterOp, value: unknown): SQL {
+function relativeCondition(field: FieldDef, op: "due_today" | "overdue", ctx: FilterContext): SQL {
+  // Stored values are canonical (date: YYYY-MM-DD, datetime: toISOString() in UTC), so text order is time order.
+  const text = sql`(r.data->>${field.key})`;
+  if (field.type === "date") {
+    const today = localDate(ctx.tz, ctx.now);
+    return op === "overdue" ? sql`${text} < ${today}` : sql`${text} = ${today}`;
+  }
+  if (field.type !== "datetime") throw badRequest(`Operator '${op}' needs a date or datetime field; '${field.key}' is ${field.type}`);
+  const now = ctx.now.toISOString();
+  if (op === "overdue") return sql`${text} < ${now}`;
+  return sql`(${text} >= ${now} and ${text} < ${startOfLocalDay(ctx.tz, ctx.now, 1).toISOString()})`;
+}
+
+function fieldCondition(field: FieldDef, op: FilterOp, value: unknown, ctx: FilterContext): SQL {
   const key = field.key;
+  if (op === "due_today" || op === "overdue") return relativeCondition(field, op, ctx);
   const text = sql`(r.data->>${key})`;
   const num = sql`(r.data->>${key})::numeric`;
   const norm = (x: unknown) => normalizeValue(field, x);
@@ -193,17 +220,25 @@ function fieldCondition(field: FieldDef, op: FilterOp, value: unknown): SQL {
   }
 }
 
-export function compileFilter(obj: ObjectDef, filter: ViewFilter): SQL {
+export function compileFilter(obj: ObjectDef, filter: ViewFilter, ctx: FilterContext = defaultContext()): SQL {
   const op = filter.op as FilterOp;
   if (!FILTER_OPS.includes(op)) throw badRequest(`Unknown operator '${filter.op}'`);
-  if (!["is_empty", "not_empty"].includes(op) && (filter.value === undefined || filter.value === null)) {
+  if (!VALUELESS.includes(op) && (filter.value === undefined || filter.value === null)) {
     throw badRequest(`Filter on '${filter.field}' needs a value`);
   }
   const target = resolveKey(obj, filter.field);
-  return "system" in target ? systemCondition(target.system, op, filter.value) : fieldCondition(target.field, op, filter.value);
+  return "system" in target ? systemCondition(target.system, op, filter.value) : fieldCondition(target.field, op, filter.value, ctx);
 }
 
-export type ListQuery = { q?: string; filters?: ViewFilter[]; sort?: ViewSort | null };
+export type ListQuery = {
+  q?: string;
+  filters?: ViewFilter[];
+  sort?: ViewSort | null;
+  /** IANA zone for relative date ops; default Asia/Kolkata. Validate with resolveTimeZone first. */
+  tz?: string;
+  /** Clock for relative date ops; tests pin it, everything else uses the current time. */
+  now?: Date;
+};
 
 /** Full WHERE clause: tenant + object + soft delete + RBAC scope + search + filters. Table alias must be `r`. */
 export function buildWhere(actor: Actor, obj: ObjectDef, query: ListQuery): SQL {
@@ -213,7 +248,8 @@ export function buildWhere(actor: Actor, obj: ObjectDef, query: ListQuery): SQL 
   }
   const q = query.q?.trim().toLowerCase();
   if (q) parts.push(searchCondition(q));
-  for (const f of query.filters ?? []) parts.push(compileFilter(obj, f));
+  const ctx: FilterContext = { tz: query.tz ?? DEFAULT_TIME_ZONE, now: query.now ?? new Date() };
+  for (const f of query.filters ?? []) parts.push(compileFilter(obj, f, ctx));
   return sql.join(parts, sql` and `);
 }
 

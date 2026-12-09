@@ -14,6 +14,8 @@ const STAGES = ["new", "new", "new", "contacted", "contacted", "qualified", "fol
 const SOURCES = ["website", "referral", "facebook_ads", "google_ads", "instagram", "webinar", "partner"];
 const PROGRAMS = ["data_science", "product_management", "digital_marketing", "ai_for_business", "full_stack_development"];
 const PRIORITIES = ["hot", "warm", "cold"];
+const LOST_REASONS = ["price", "chose_competitor", "not_eligible", "timing", "not_reachable", "not_interested"];
+const DISPOSITIONS = ["connected_interested", "rnr", "rnr", "busy", "switched_off", "connected_not_interested", "language_barrier"];
 const NOTES = [
   "Interested in weekend batch, asked about EMI options.",
   "Wants a call after 7pm. Working professional, 6 yrs experience.",
@@ -67,7 +69,8 @@ async function main() {
     const last = pick(LAST);
     const [city, country] = pick(CITIES);
     const stage = pick(STAGES);
-    const follow = new Date(Date.now() + Math.floor(rand() * 20 - 5) * 86400000).toISOString().slice(0, 10);
+    // Follow-ups from 5 days ago to 15 days ahead, rounded to the half hour.
+    const follow = new Date(Math.floor((Date.now() + (rand() * 20 - 5) * 86400000) / 1800000) * 1800000).toISOString();
     return {
       ownerId: pick(owners),
       data: {
@@ -80,7 +83,10 @@ async function main() {
         priority: pick(PRIORITIES),
         city,
         country,
-        follow_up_date: ["follow_up", "call_back"].includes(stage) ? follow : null,
+        next_follow_up_at: ["follow_up", "call_back", "contacted", "qualified"].includes(stage) ? follow : null,
+        lost_reason: stage === "lost" ? pick(LOST_REASONS) : null,
+        dnd: rand() < 0.03 ? true : null,
+        whatsapp_opt_in: rand() < 0.6 ? true : null,
         deal_value: stage === "won" ? 45000 + Math.floor(rand() * 8) * 10000 : null,
         utm_source: pick(["google", "facebook", "instagram", "newsletter", null]),
         utm_campaign: pick(["diwali_2026", "q4_brand", "webinar_nov", null]),
@@ -96,7 +102,7 @@ async function main() {
 
   const recent = (await listRecords(adminActor, "lead", { pageSize: 40 })).records;
   for (const [i, lead] of recent.entries()) {
-    await addActivity(adminActor, "lead", lead.id, { type: i % 3 === 0 ? "call" : "note", body: pick(NOTES), payload: i % 3 === 0 ? { duration: 60 + Math.floor(rand() * 600), disposition: pick(["connected", "busy", "no_answer"]) } : {} });
+    await addActivity(adminActor, "lead", lead.id, { type: i % 3 === 0 ? "call" : "note", body: pick(NOTES), payload: i % 3 === 0 ? { durationSec: 60 + Math.floor(rand() * 600), disposition: pick(DISPOSITIONS) } : {} });
     if (i % 4 === 0) await createTask(adminActor, { title: `Follow up with ${lead.data.name}`, recordId: lead.id, assigneeId: lead.ownerId ?? admin.id, dueAt: new Date(Date.now() + (i - 10) * 3600_000 * 6) });
   }
 
@@ -109,7 +115,7 @@ async function main() {
   }
 
   await createView(adminActor, "lead", { name: "Hot leads", filters: [{ field: "priority", op: "eq", value: "hot" }], sort: { field: "createdAt", dir: "desc" } });
-  await createView(adminActor, "lead", { name: "Follow-ups due", filters: [{ field: "stage", op: "in", value: ["follow_up", "call_back"] }], sort: { field: "follow_up_date", dir: "asc" } });
+  await createView(adminActor, "lead", { name: "Follow-ups due", filters: [{ field: "stage", op: "in", value: ["follow_up", "call_back"] }], sort: { field: "next_follow_up_at", dir: "asc" } });
   const hook = await createInbound(adminActor, { name: "Website lead form", objectKey: "lead", mapping: {}, defaults: { source: "website", stage: "new" } });
 
   console.log(`seeded workspace ${workspace.slug}: ${users.length} users, ${created} leads in ${Date.now() - t0}ms`);

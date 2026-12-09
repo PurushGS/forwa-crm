@@ -45,7 +45,7 @@ export const B2C_TEMPLATE: ObjectInput[] = [
       { key: "priority", label: "Priority", type: "select", config: { options: opts(["hot", "Hot", "red"], ["warm", "Warm", "amber"], ["cold", "Cold", "blue"]) } },
       { key: "city", label: "City", type: "text" },
       { key: "country", label: "Country", type: "text" },
-      { key: "follow_up_date", label: "Follow-up Date", type: "date" },
+      // Follow-up, disposition, lost-reason and consent fields come from sales/setup.ts (system fields).
       { key: "deal_value", label: "Deal Value", type: "currency", config: { currency: "INR" } },
       { key: "utm_source", label: "UTM Source", type: "text", showInTable: false },
       { key: "utm_campaign", label: "UTM Campaign", type: "text", showInTable: false },

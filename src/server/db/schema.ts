@@ -139,6 +139,10 @@ export type FieldConfig = {
   /** For relation fields: key of the target object */
   targetObject?: string;
   currency?: string;
+  /** Set by the server (e.g. consent_updated_at); the UI shows it but doesn't offer to edit it. */
+  readOnly?: boolean;
+  /** Superseded field kept for its data; hidden from forms and tables. */
+  deprecated?: boolean;
 };
 
 export const fields = pgTable(

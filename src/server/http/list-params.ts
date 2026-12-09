@@ -1,3 +1,4 @@
+import { resolveTimeZone } from "../lib/tz";
 import { parseFiltersParam, parseSort } from "../modules/records/filters";
 import type { ListParams } from "../modules/records/service";
 import { intParam } from "./handler";
@@ -11,5 +12,7 @@ export function parseListParams(sp: URLSearchParams): ListParams {
     page: intParam(sp.get("page"), 1),
     pageSize: intParam(sp.get("pageSize"), 50),
     viewId: sp.get("viewId"),
+    // Relative date filters (due_today, overdue) resolve "today" in this zone.
+    tz: resolveTimeZone(sp.get("tz")),
   };
 }

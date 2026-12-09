@@ -77,7 +77,7 @@ export async function resolveListQuery(actor: Actor, params: ListParams): Promis
     filters = [...view.filters, ...filters];
     sort = sort ?? view.sort;
   }
-  return { q: params.q, filters, sort };
+  return { q: params.q, filters, sort, tz: params.tz, now: params.now };
 }
 
 export async function listRecords(actor: Actor, objectKey: string, params: ListParams) {

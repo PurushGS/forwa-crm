@@ -2,6 +2,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import type { Actor } from "../auth/actor";
 import { AppError } from "../lib/errors";
+import { resolveTimeZone } from "../lib/tz";
 import { activityInputSchema, addActivity, listActivities, MANUAL_ACTIVITY_TYPES } from "../modules/activities/service";
 import { getObject, listObjects } from "../modules/metadata/service";
 import { BULK_MAX, bulkWrite } from "../modules/records/bulk";
@@ -30,7 +31,7 @@ const data = z.record(z.string(), z.unknown()).describe("Field values keyed by f
 const filters = z
   .array(z.object({ field: z.string(), op: z.enum(FILTER_OPS), value: z.unknown().optional() }))
   .optional()
-  .describe("Filters ANDed together. field = a field key or ownerId/createdAt/updatedAt");
+  .describe("Filters ANDed together. field = a field key or ownerId/createdAt/updatedAt. due_today / overdue take no value and work on date/datetime fields (e.g. next_follow_up_at)");
 
 /** A fresh server per request: stateless, so it scales horizontally with no session affinity. */
 export function createMcpServer(actor: Actor): McpServer {
@@ -49,12 +50,20 @@ export function createMcpServer(actor: Actor): McpServer {
     "list_records",
     {
       description: "List records with filters, sort and pagination",
-      inputSchema: { object, q: z.string().optional(), filters, sort: z.string().optional().describe("field:asc|desc"), page: z.number().int().optional(), pageSize: z.number().int().max(200).optional() },
+      inputSchema: {
+        object,
+        q: z.string().optional(),
+        filters,
+        sort: z.string().optional().describe("field:asc|desc"),
+        page: z.number().int().optional(),
+        pageSize: z.number().int().max(200).optional(),
+        tz: z.string().optional().describe("IANA time zone for due_today/overdue; default Asia/Kolkata"),
+      },
     },
     (a) =>
       run(async () => {
         const [field, dir] = (a.sort ?? "").split(":");
-        return listRecords(actor, a.object, { q: a.q, filters: a.filters, sort: field ? { field, dir: dir === "asc" ? "asc" : "desc" } : null, page: a.page, pageSize: a.pageSize ?? 25 });
+        return listRecords(actor, a.object, { q: a.q, filters: a.filters, sort: field ? { field, dir: dir === "asc" ? "asc" : "desc" } : null, page: a.page, pageSize: a.pageSize ?? 25, tz: resolveTimeZone(a.tz) });
       }),
   );
   tool("get_record", { description: "Get one record", inputSchema: { object, id } }, (a) => run(() => getRecord(actor, a.object, a.id)));
@@ -71,8 +80,21 @@ export function createMcpServer(actor: Actor): McpServer {
     { description: `Create/update up to ${BULK_MAX} records at once`, inputSchema: { object, records: z.array(z.object({ data, ownerId: z.string().optional() })).max(BULK_MAX), mode: z.enum(["upsert", "create"]).optional() } },
     (a) => run(() => bulkWrite(actor, a.object, a.records, { mode: a.mode ?? "upsert", source: "mcp", unknown: "reject" })),
   );
-  tool("add_note", { description: "Log a note, call, email, whatsapp or meeting on a record's timeline", inputSchema: { object, id, type: z.enum(MANUAL_ACTIVITY_TYPES).optional(), body: z.string() } }, (a) =>
-    run(() => addActivity(actor, a.object, a.id, activityInputSchema.parse({ type: a.type ?? "note", body: a.body }))),
+  tool(
+    "add_note",
+    {
+      description:
+        "Log a note, call, email, whatsapp or meeting on a record's timeline. For a call, payload.disposition (a last_disposition option value, e.g. rnr, call_back_requested) updates the lead; call_back_requested needs payload.nextFollowUpAt. WhatsApp on a DND lead is refused unless a manager sends override: true.",
+      inputSchema: {
+        object,
+        id,
+        type: z.enum(MANUAL_ACTIVITY_TYPES).optional(),
+        body: z.string(),
+        payload: z.record(z.string(), z.unknown()).optional().describe("call: {disposition, subDisposition?, durationSec?, notes?, nextFollowUpAt?}"),
+        override: z.boolean().optional(),
+      },
+    },
+    (a) => run(() => addActivity(actor, a.object, a.id, activityInputSchema.parse({ type: a.type ?? "note", body: a.body, payload: a.payload, override: a.override }))),
   );
   tool("list_activities", { description: "Timeline and audit trail for a record", inputSchema: { object, id } }, (a) => run(() => listActivities(actor, a.object, a.id, 100)));
   tool("create_task", { description: "Create a follow-up task", inputSchema: { title: z.string(), dueAt: z.string().optional(), assigneeId: z.string().optional(), recordId: z.string().optional() } }, (a) => run(() => createTask(actor, a)));

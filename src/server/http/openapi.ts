@@ -84,6 +84,7 @@ export function buildOpenApi(objects: ObjectDef[], baseUrl: string) {
           { name: "page", in: "query", schema: { type: "integer", default: 1 } },
           { name: "pageSize", in: "query", schema: { type: "integer", default: 50, maximum: 200 } },
           { name: "viewId", in: "query", schema: { type: "string", format: "uuid" } },
+          { name: "tz", in: "query", schema: { type: "string", default: "Asia/Kolkata" }, description: "IANA time zone for the due_today / overdue filter ops" },
         ],
         responses: { 200: json(envelope({ type: "array", items: ref(name) }, true)), ...errors },
       },
@@ -110,8 +111,34 @@ export function buildOpenApi(objects: ObjectDef[], baseUrl: string) {
       post: {
         tags: tag,
         summary: "Log a note/call/email/whatsapp/meeting",
-        requestBody: { content: { "application/json": { schema: { type: "object", properties: { type: { enum: ["note", "call", "email", "whatsapp", "meeting"] }, body: { type: "string" }, payload: { type: "object" } }, required: ["type"] } } } },
-        responses: { 201: json(envelope({ type: "object" }), "Created") },
+        description:
+          "A call with payload.disposition (a last_disposition option) sets last_disposition, last_disposition_at and, with payload.nextFollowUpAt, next_follow_up_at. call_back_requested without nextFollowUpAt is 422. WhatsApp on a DND lead is 422 unless a manager/admin sends override: true.",
+        requestBody: {
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                properties: {
+                  type: { enum: ["note", "call", "email", "whatsapp", "meeting"] },
+                  body: { type: "string" },
+                  payload: {
+                    type: "object",
+                    properties: {
+                      disposition: { type: "string" },
+                      subDisposition: { type: "string" },
+                      durationSec: { type: "integer" },
+                      notes: { type: "string" },
+                      nextFollowUpAt: { type: "string", format: "date-time" },
+                    },
+                  },
+                  override: { type: "boolean", description: "Manager+: log WhatsApp on a DND lead" },
+                },
+                required: ["type"],
+              },
+            },
+          },
+        },
+        responses: { 201: json(envelope({ type: "object" }), "Created"), ...errors },
       },
     };
     paths[`/api/v1/objects/${o.key}/export`] = { get: { tags: tag, summary: `Stream all ${o.pluralLabel} as CSV`, responses: { 200: { description: "CSV", content: { "text/csv": {} } } } } };

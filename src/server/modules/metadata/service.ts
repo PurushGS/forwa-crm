@@ -106,7 +106,13 @@ export const fieldInputSchema = z.object({
   label: z.string().min(1).max(80),
   type: z.enum(FIELD_TYPES),
   config: z
-    .object({ options: z.array(optionSchema).optional(), targetObject: z.string().optional(), currency: z.string().optional() })
+    .object({
+      options: z.array(optionSchema).optional(),
+      targetObject: z.string().optional(),
+      currency: z.string().optional(),
+      readOnly: z.boolean().optional(),
+      deprecated: z.boolean().optional(),
+    })
     .default({}),
   required: z.boolean().default(false),
   isUnique: z.boolean().default(false),
