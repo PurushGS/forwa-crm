@@ -1,8 +1,9 @@
 import path from "node:path";
-import { config } from "dotenv";
 import { defineConfig } from "vitest/config";
+import { readEnvFiles } from "./scripts/env";
 
-const env = config({ path: ".env.test" }).parsed ?? {};
+// .env.test, overridden by .env.test.local (worktrees point at their own test database there).
+const env = readEnvFiles(".env.test");
 
 export default defineConfig({
   resolve: { alias: { "@": path.resolve(import.meta.dirname, "src") } },

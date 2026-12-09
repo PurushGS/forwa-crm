@@ -1,7 +1,7 @@
-import { config } from "dotenv";
 import { defineConfig } from "drizzle-kit";
+import { loadEnv } from "./scripts/env";
 
-config({ path: ".env.local" });
+loadEnv();
 
 export default defineConfig({
   schema: "./src/server/db/schema.ts",

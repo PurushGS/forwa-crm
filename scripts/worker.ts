@@ -2,9 +2,9 @@
  * Durable webhook delivery worker. Safe to run many copies: deliveries are claimed with SKIP LOCKED.
  *   pnpm worker
  */
-import { config } from "dotenv";
+import { loadEnv } from "./env";
 
-config({ path: process.env.ENV_FILE ?? ".env.local" });
+loadEnv();
 
 async function main() {
   const { processDueDeliveries } = await import("../src/server/modules/webhooks/dispatcher");

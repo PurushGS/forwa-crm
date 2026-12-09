@@ -2,9 +2,9 @@
  * Dev seed: wipes and recreates the "forwa" workspace with users, the B2C schema and ~2,000 leads.
  *   pnpm db:seed
  */
-import { config } from "dotenv";
+import { loadEnv } from "./env";
 
-config({ path: process.env.ENV_FILE ?? ".env.local" });
+loadEnv();
 
 const FIRST = ["Aarav", "Vivaan", "Aditya", "Ananya", "Diya", "Ishaan", "Kavya", "Rohan", "Saanvi", "Arjun", "Meera", "Karthik", "Priya", "Rahul", "Sneha", "Vikram", "Neha", "Siddharth", "Pooja", "Aditi", "Nikhil", "Riya", "Manish", "Tanvi", "Harsh", "Divya", "Yash", "Shreya", "Kunal", "Ishita"];
 const LAST = ["Sharma", "Verma", "Iyer", "Reddy", "Nair", "Gupta", "Mehta", "Singh", "Patel", "Rao", "Kulkarni", "Joshi", "Das", "Menon", "Chopra", "Bose", "Pillai", "Kapoor", "Agarwal", "Mishra"];

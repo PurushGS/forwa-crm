@@ -1,9 +1,9 @@
-import { config } from "dotenv";
+import { loadEnv } from "./env";
 import { drizzle } from "drizzle-orm/postgres-js";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
 import postgres from "postgres";
 
-config({ path: process.env.ENV_FILE ?? ".env.local" });
+loadEnv();
 
 async function main() {
   const sql = postgres(process.env.DATABASE_URL!, { max: 1, onnotice: () => {} });
