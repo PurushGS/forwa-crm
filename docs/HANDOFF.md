@@ -4,7 +4,7 @@ Any LLM or person can pick up from here. Keep this file current: update it whene
 
 ## Current state (2026-12-09)
 
-- **Wave 0, the shared foundation: DONE on `main`.** All gates green (typecheck, lint, 18 test files / 135 tests, build).
+- **Wave 0, the shared foundation: DONE on `main`.** All gates green (typecheck, lint, 17 test files / 134 tests, build).
   - Record hooks: `src/server/modules/records/hooks.ts` and `hooks.registry.ts`.
   - Shared schema (migration `0004_shared_foundation`): `teams`, `users.team_id`, `users.available`, `users.available_changed_at`, `notifications`, `api_keys.kind`, `assignment_state`.
   - Teams CRUD: `/api/v1/teams[/:id]`.
@@ -97,3 +97,7 @@ For each branch:
 3. **Expected conflicts:** registry import lines, `API_ROUTES` (`src/server/http/routes.ts`), `ACTIVITY_TYPES` / `EVENT_TYPES` in `schema.ts`, `openapi-admin.ts` and `src/lib/api-client.ts`. All are additive, so keep both sides.
 4. Run `pnpm db:migrate && pnpm db:upgrade && pnpm db:seed`, then the four gates. Fix any problems before merging the next branch.
 5. Update this file and the CONTRACT "v0.1.1 additions" section.
+
+## Known noise
+
+- `pnpm build` prints `[api] unhandled error … needs to bail out of prerendering` for GET routes that read headers (`/me`, `/imports`, `/search`, `/openapi.json`, `/notifications`). This predates v0.1.1. The routes are dynamic (`ƒ`) and the build exits 0. The fix is for `withApi` to rethrow Next's prerender-bailout errors instead of logging them. That fix isn't done yet, so don't treat these lines as a regression.
