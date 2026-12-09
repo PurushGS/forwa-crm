@@ -4,6 +4,7 @@ import Papa from "papaparse";
 import type { Actor } from "../../auth/actor";
 import { assertCan } from "../../auth/policy";
 import { pg } from "../../db/client";
+import { finishExportLog, startExportLog } from "../audit/service";
 import { getObject } from "../metadata/service";
 import { buildOrder, buildWhere } from "../records/filters";
 import { resolveListQuery, type ListParams } from "../records/service";
@@ -22,7 +23,8 @@ const cell = (v: unknown) => neutralizeFormula(v == null ? "" : Array.isArray(v)
 
 /**
  * Stream a CSV of every matching record through a server-side cursor: constant memory,
- * first bytes immediately, works for millions of rows.
+ * first bytes immediately, works for millions of rows. Every export is audited in export_logs: the
+ * row is written before the first byte and finalized from the stream's close, cancel or error path.
  */
 export async function exportCsv(actor: Actor, objectKey: string, params: ListParams): Promise<{ filename: string; stream: ReadableStream<Uint8Array> }> {
   assertCan(actor, "records.export");
@@ -41,23 +43,48 @@ export async function exportCsv(actor: Actor, objectKey: string, params: ListPar
   // Unsafe (untyped) queries return timestamps as text.
   const iso = (d: Date | string) => new Date(d).toISOString();
 
+  const logId = await startExportLog(actor, obj.key, { q: params.q ?? null, filters: params.filters ?? [], viewId: params.viewId ?? null, sort: params.sort ?? null });
+  let rowCount = 0;
+  let bytes = 0;
+  let finished = false;
+  const finish = async (status: "completed" | "cancelled" | "failed") => {
+    if (finished) return;
+    finished = true;
+    await finishExportLog(logId, actor, { status, rowCount, bytes }).catch((e) => console.error("[export] audit log update failed", e));
+  };
+  const chunk = (text: string) => {
+    const bytesOut = encoder.encode(text);
+    bytes += bytesOut.byteLength;
+    return bytesOut;
+  };
+
   // Pull-based: the next cursor batch is fetched only when the consumer has drained the queue, so a
   // paused or slow client stops the DB reads instead of buffering the whole result in memory.
   let rows: AsyncIterator<Row[]> | undefined;
   const stream = new ReadableStream<Uint8Array>(
     {
       start(controller) {
-        controller.enqueue(encoder.encode(Papa.unparse([header]) + "\r\n"));
+        controller.enqueue(chunk(Papa.unparse([header]) + "\r\n"));
       },
       async pull(controller) {
-        rows ??= pg.unsafe<Row[]>(text, values as never[]).cursor(CURSOR_BATCH)[Symbol.asyncIterator]();
-        const next = await rows.next();
-        if (next.done) return controller.close();
-        const lines = next.value.map((r) => [cell(r.id), ...fields.map((f) => cell(r.data[f.key])), cell(r.owner_email), iso(r.created_at), iso(r.updated_at), cell(r.source)]);
-        controller.enqueue(encoder.encode(Papa.unparse(lines, { header: false }) + "\r\n"));
+        try {
+          rows ??= pg.unsafe<Row[]>(text, values as never[]).cursor(CURSOR_BATCH)[Symbol.asyncIterator]();
+          const next = await rows.next();
+          if (next.done) {
+            await finish("completed");
+            return controller.close();
+          }
+          const lines = next.value.map((r) => [cell(r.id), ...fields.map((f) => cell(r.data[f.key])), cell(r.owner_email), iso(r.created_at), iso(r.updated_at), cell(r.source)]);
+          rowCount += lines.length;
+          controller.enqueue(chunk(Papa.unparse(lines, { header: false }) + "\r\n"));
+        } catch (e) {
+          await finish("failed");
+          throw e;
+        }
       },
       async cancel() {
         await rows?.return?.(); // closes the cursor and releases the connection
+        await finish("cancelled");
       },
     },
     { highWaterMark: 1 },

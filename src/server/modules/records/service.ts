@@ -6,6 +6,7 @@ import { db, type DbOrTx } from "../../db/client";
 import { records, users, type ViewFilter, type ViewSort } from "../../db/schema";
 import { AppError, forbidden, notFound } from "../../lib/errors";
 import { logActivities, type NewActivity } from "../activities/log";
+import { consumeWriteBudget } from "../apikeys/budget";
 import { enqueueEvents, type DomainEvent } from "../events/outbox";
 import { getObject, type ObjectDef } from "../metadata/service";
 import { getView } from "../views/service";
@@ -269,6 +270,7 @@ export async function deleteRecord(actor: Actor, objectKey: string, id: string) 
   const obj = await getObject(actor.workspaceId, objectKey);
   await db.transaction(async (tx) => {
     await loadRow(tx, actor, obj, id, true);
+    await consumeWriteBudget(tx, actor, 1); // deletes have no hook phase
     await tx.update(records).set({ deletedAt: new Date() }).where(eq(records.id, id));
     // Free unique keys so the same email/phone can be captured again.
     await releaseKeys(tx, obj.id, id);

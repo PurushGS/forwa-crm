@@ -5,7 +5,9 @@
  */
 export const API_ROUTES: Record<string, readonly string[]> = {
   "/api/v1/api-keys": ["GET", "POST"],
-  "/api/v1/api-keys/[id]": ["DELETE"],
+  "/api/v1/api-keys/[id]": ["PATCH", "DELETE"],
+  "/api/v1/audit": ["GET"],
+  "/api/v1/audit/exports": ["GET"],
   "/api/v1/imports": ["GET"],
   "/api/v1/imports/[id]": ["GET"],
   "/api/v1/me": ["GET"],

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { apiKeyInputSchema } from "../modules/apikeys/service";
+import { apiKeyInputSchema, apiKeyPatchSchema } from "../modules/apikeys/service";
 import { markReadSchema } from "../modules/notifications/service";
 import { fieldInputSchema, fieldPatchSchema, objectInputSchema, type ObjectDef } from "../modules/metadata/service";
 import { taskInputSchema, taskPatchSchema } from "../modules/tasks/service";
@@ -54,9 +54,14 @@ const OPS: Record<string, Partial<Record<Method, Op>>> = {
   "/api/v1/imports/{id}": { get: { tag: "Imports", summary: "Get an import job" } },
   "/api/v1/api-keys": {
     get: { tag: "Integrations", summary: "List API keys (admin)" },
-    post: { tag: "Integrations", summary: "Create an API key; the plaintext key is returned once", body: apiKeyInputSchema, status: 201 },
+    post: { tag: "Integrations", summary: "Create an API key; the plaintext key is returned once. kind ai_agent = AI actor (labelled \"AI · name\", 1,000 writes/hour unless writeBudgetPerHour is set)", body: apiKeyInputSchema, status: 201 },
   },
-  "/api/v1/api-keys/{id}": { delete: { tag: "Integrations", summary: "Revoke an API key", status: 204 } },
+  "/api/v1/api-keys/{id}": {
+    patch: { tag: "Integrations", summary: "Rename an API key, change its team scope or hourly write budget", body: apiKeyPatchSchema },
+    delete: { tag: "Integrations", summary: "Revoke an API key", status: 204 },
+  },
+  "/api/v1/audit": { get: { tag: "Audit", summary: "Governance feed (admin): exports, API key creation and revocation, newest first", query: ["limit"] } },
+  "/api/v1/audit/exports": { get: { tag: "Audit", summary: "Export audit log (admin): who exported what, filters, row count, status", query: ["limit", "before"] } },
   "/api/v1/webhooks/inbound": {
     get: { tag: "Webhooks", summary: "List inbound webhooks" },
     post: { tag: "Webhooks", summary: "Create an inbound webhook", body: inboundInputSchema, status: 201 },

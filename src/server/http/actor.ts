@@ -1,4 +1,4 @@
-import type { Actor } from "../auth/actor";
+import { apiKeyActorLabel, type Actor } from "../auth/actor";
 import { readSessionToken, SESSION_COOKIE } from "../auth/session";
 import { AppError } from "../lib/errors";
 import { resolveApiKey } from "../modules/apikeys/service";
@@ -23,7 +23,7 @@ export async function resolveActor(req: Request): Promise<Actor> {
     if (!key) throw new AppError("unauthorized", "Invalid or revoked API key");
     const limit = apiKeyLimiter.take(key.id);
     if (!limit.ok) throw new AppError("rate_limited", "Rate limit exceeded", { retryAfter: limit.retryAfter });
-    return { workspaceId: key.workspaceId, userId: null, role: key.role, label: `API key: ${key.name}`, via: "api_key", apiKeyId: key.id };
+    return { workspaceId: key.workspaceId, userId: null, role: key.role, label: apiKeyActorLabel(key.kind, key.name), via: "api_key", apiKeyId: key.id, kind: key.kind };
   }
   const userId = await readSessionToken(readCookie(req, SESSION_COOKIE));
   const session = userId ? await loadSessionUser(userId) : null;

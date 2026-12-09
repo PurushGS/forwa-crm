@@ -1,6 +1,7 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import type { Actor } from "../auth/actor";
+import { permissionsFor } from "../auth/policy";
 import { AppError } from "../lib/errors";
 import { activityInputSchema, addActivity, listActivities, MANUAL_ACTIVITY_TYPES } from "../modules/activities/service";
 import { getObject, listObjects } from "../modules/metadata/service";
@@ -10,17 +11,25 @@ import { createRecord, deleteRecord, getRecord, listRecords, updateRecord, upser
 import { searchRecords } from "../modules/search/service";
 import { createTask, listTasks } from "../modules/tasks/service";
 
-type ToolResult = { content: { type: "text"; text: string }[]; isError?: boolean };
+type ToolResult = { content: { type: "text"; text: string }[]; isError?: boolean; _meta?: Record<string, unknown> };
 
-/** Every tool returns JSON text; domain errors become tool errors the model can read and recover from. */
-async function run(fn: () => Promise<unknown>): Promise<ToolResult> {
+/** Who the server is acting as: tells an AI client its own identity (and that its writes are labelled). */
+export const performedBy = (actor: Actor) => ({ label: actor.label, kind: actor.kind ?? (actor.via === "session" ? "user" : actor.via), apiKeyId: actor.apiKeyId ?? null, userId: actor.userId, role: actor.role });
+
+/**
+ * Every tool returns JSON text; domain errors become tool errors the model can read and recover from.
+ * A second text block (and `_meta.performedBy`) names the actor the call ran as.
+ */
+async function runAs(actor: Actor, fn: () => Promise<unknown>): Promise<ToolResult> {
+  const by = performedBy(actor);
+  const identity = { type: "text" as const, text: JSON.stringify({ performedBy: by }) };
   try {
     const out = await fn();
-    return { content: [{ type: "text", text: JSON.stringify(out ?? { ok: true }, null, 2) }] };
+    return { content: [{ type: "text", text: JSON.stringify(out ?? { ok: true }, null, 2) }, identity], _meta: { performedBy: by } };
   } catch (e) {
     const message = e instanceof AppError ? `${e.code}: ${e.message}` : e instanceof z.ZodError ? `validation_failed: ${e.issues.map((i) => `${i.path.join(".")} ${i.message}`).join("; ")}` : "internal error";
     if (!(e instanceof AppError) && !(e instanceof z.ZodError)) console.error("[mcp] tool error", e);
-    return { content: [{ type: "text", text: message }], isError: true };
+    return { content: [{ type: "text", text: message }, identity], isError: true, _meta: { performedBy: by } };
   }
 }
 
@@ -36,9 +45,18 @@ const filters = z
 export function createMcpServer(actor: Actor): McpServer {
   const server = new McpServer(
     { name: "forwa-crm", version: "1.0.0" },
-    { instructions: "Forwa CRM. Start with list_objects/describe_object to learn the schema, then search/list/get/create/update records. Upsert matches on unique fields (e.g. email, phone)." },
+    {
+      instructions:
+        "Forwa CRM. Start with list_objects/describe_object to learn the schema, then search/list/get/create/update records. Upsert matches on unique fields (e.g. email, phone). " +
+        `You are acting as "${actor.label}"; every change you make is attributed to it on the record timeline, and each tool result names it in performedBy. Call whoami for your permissions.`,
+    },
   );
   const tool = server.registerTool.bind(server);
+  const run = (fn: () => Promise<unknown>) => runAs(actor, fn);
+
+  tool("whoami", { description: "Who this connection acts as: label, key kind (ai_agent, integration, user), role and permissions", inputSchema: {} }, () =>
+    run(async () => ({ ...performedBy(actor), permissions: permissionsFor(actor.role) })),
+  );
 
   tool("list_objects", { description: "List record types (objects) with their field keys", inputSchema: {} }, () =>
     run(async () => (await listObjects(actor.workspaceId)).map((o) => ({ key: o.key, label: o.label, primaryField: o.primaryField, fields: o.fields.map((f) => f.key) }))),
