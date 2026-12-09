@@ -47,6 +47,7 @@ export async function exportCsv(actor: Actor, objectKey: string, params: ListPar
   let rowCount = 0;
   let bytes = 0;
   let finished = false;
+  let cancelled = false;
   const finish = async (status: "completed" | "cancelled" | "failed") => {
     if (finished) return;
     finished = true;
@@ -70,19 +71,22 @@ export async function exportCsv(actor: Actor, objectKey: string, params: ListPar
         try {
           rows ??= pg.unsafe<Row[]>(text, values as never[]).cursor(CURSOR_BATCH)[Symbol.asyncIterator]();
           const next = await rows.next();
+          if (cancelled) return; // a batch that lands after cancel() was never sent
           if (next.done) {
             await finish("completed");
             return controller.close();
           }
           const lines = next.value.map((r) => [cell(r.id), ...fields.map((f) => cell(r.data[f.key])), cell(r.owner_email), iso(r.created_at), iso(r.updated_at), cell(r.source)]);
-          rowCount += lines.length;
           controller.enqueue(chunk(Papa.unparse(lines, { header: false }) + "\r\n"));
+          rowCount += lines.length;
         } catch (e) {
+          if (cancelled) return;
           await finish("failed");
           throw e;
         }
       },
       async cancel() {
+        cancelled = true;
         await rows?.return?.(); // closes the cursor and releases the connection
         await finish("cancelled");
       },
