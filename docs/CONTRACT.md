@@ -34,6 +34,13 @@ Backwards-compatible changes to the public API made after the v0.1 QA review:
 - **CSV import reports malformed rows** (an unterminated quote fails that row with a "Malformed CSV" error instead of silently swallowing the rest of the file).
 - **Login rate limit** is keyed on email + the client IP from the platform header (`x-vercel-forwarded-for` / `x-real-ip`), never `X-Forwarded-For`. Deployments must sit behind a proxy that sets those headers.
 
+## v0.1.1 additions (wave 0 foundation)
+
+Additive only:
+- `GET /api/v1/teams` (any user) → `{data: Team[]}`, where `Team = {id, name, leadUserId, memberIds, createdAt}`. `POST` (admin) `{name, leadUserId?, memberIds?}` → 201. `GET|PATCH|DELETE /api/v1/teams/:id`; PATCH `memberIds` replaces the membership, and a user is in at most one team.
+- `GET /api/v1/notifications?unread=1&limit=30` → `{data: Notification[], meta: {unread}}`, where `Notification = {id, type, title, body, recordId, objectKey, readAt, createdAt}`. Returns the acting user's own notifications; API keys get an empty list. `POST /api/v1/notifications/read` `{ids: uuid[]}` or `{all: true}` → `{data: {updated}}`.
+- `User` gains `teamId` and `available`. API keys gain `kind` (`user` by default; semantics are owned by F5).
+
 ## Layering (strict)
 
 ```
