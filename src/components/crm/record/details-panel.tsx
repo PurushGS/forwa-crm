@@ -112,7 +112,7 @@ export function DetailsPanel({
           key={`${f.key}:${record.updatedAt}`}
           field={f}
           value={record.data[f.key]}
-          readOnly={readOnly}
+          readOnly={readOnly || f.readOnly}
           onSave={async (v) => {
             try {
               await onSave({ [f.key]: v });

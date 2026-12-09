@@ -13,6 +13,7 @@ import { useApp } from "../app-context";
 import { ObjectIcon } from "../object-icon";
 import { DataTable } from "./data-table";
 import { FilterBar } from "./filter-builder";
+import { QuickFilters } from "./quick-filters";
 import { parseSort } from "./query";
 import { CreateRecordDrawer } from "./record-form";
 
@@ -151,6 +152,7 @@ export function RecordListPage({ objectKey }: { objectKey: string }) {
           <Input ref={searchRef} value={search} onChange={(e) => setSearch(e.target.value)} placeholder={`Search ${object.pluralLabel.toLowerCase()}`} className="h-7 pr-8 pl-8" />
           {!search && <Kbd className="absolute top-1/2 right-1.5 -translate-y-1/2">/</Kbd>}
         </div>
+        <QuickFilters object={object} filters={filters} onChange={(f) => setParams({ filters: f.length ? JSON.stringify(f) : null, page: null })} />
         <FilterBar object={object} filters={filters} onChange={(f) => setParams({ filters: f.length ? JSON.stringify(f) : null, page: null })} />
       </div>
 

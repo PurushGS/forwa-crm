@@ -41,6 +41,14 @@ Additive only:
 - `GET /api/v1/notifications?unread=1&limit=30` → `{data: Notification[], meta: {unread}}`, where `Notification = {id, type, title, body, recordId, objectKey, readAt, createdAt}`. Returns the acting user's own notifications; API keys get an empty list. `POST /api/v1/notifications/read` `{ids: uuid[]}` or `{all: true}` → `{data: {updated}}`.
 - `User` gains `teamId` and `available`. API keys gain `kind` (`user` by default; semantics are owned by F5).
 
+### v0.1.1 routing (F6, F7; branch `feat/routing`)
+- `GET /api/v1/objects/:object/routing` (admin, `schema.manage`) → `{data: RoutingRule}`; a disabled default when none is stored. `PUT` (admin) replaces it: `{enabled=false, teamId=null, fallbackOwnerId=null, applyToSources=["ui","api_key","webhook","import","mcp"], onlyAvailable=true}`. `RoutingRule = {objectKey, enabled, teamId, fallbackOwnerId, applyToSources, onlyAvailable, updatedAt}`. Enabled needs a team or a fallback (422).
+- Routing applies to records **created without an `ownerId`** (omitted, not `null`) by an actor with `records.reassign` (agents always own what they create). The next team member by user id after the stored cursor gets it; inactive users and (with `onlyAvailable`) unavailable ones are skipped; nobody eligible → `fallbackOwnerId`, else the default owner. Adds an `assigned` activity `{reason: "routing", to, teamId, fallback}` and one `record.assigned` notification per assignee per write.
+- `PATCH /api/v1/me/availability` `{available: boolean}` → `{data: {available, availableChangedAt}}`. `GET /me` → `user.available`.
+- `FieldDef.readOnly`: server-maintained fields. Writing one is 422 `"<key> is read-only"` (REST/MCP), silently dropped for imports and webhooks.
+- Lead system fields (read-only): `first_touch_at` (datetime), `first_response_seconds` (number), `last_activity_at` (datetime). Set by `POST …/activities`: first touch = first `call|whatsapp|email|meeting` by the record's owner (anyone if unowned), set once; `last_activity_at` = every manual activity. No `updated` activity or `record.updated` event for these. "Untouched" = filter `{field: "first_touch_at", op: "is_empty"}`.
+- Activity type `assigned` added.
+
 ## Layering (strict)
 
 ```

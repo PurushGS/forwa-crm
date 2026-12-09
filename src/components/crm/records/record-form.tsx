@@ -26,7 +26,7 @@ export function CreateRecordDrawer({
   const [ownerId, setOwnerId] = useState<string | null>(me.user.id);
   const [saving, setSaving] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const fields = sortedFields(object.fields);
+  const fields = sortedFields(object.fields).filter((f) => !f.readOnly);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();

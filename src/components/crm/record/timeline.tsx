@@ -20,7 +20,7 @@ import {
 import { Avatar, Button, Skeleton, Textarea, toast } from "@/components/ui";
 import { api } from "@/lib/api-client";
 import type { Activity, ActivityType, FieldDef, ObjectDef } from "@/lib/types";
-import { useApi } from "@/lib/use-api";
+import { invalidate, useApi } from "@/lib/use-api";
 import { cn, errorMessage, formatDateTime, timeAgo } from "@/lib/utils";
 import { useApp } from "../app-context";
 import { FieldValue } from "../fields";
@@ -178,7 +178,7 @@ export function Timeline({ object, recordId, canWrite }: { object: ObjectDef; re
 
   return (
     <div className="space-y-4">
-      {canWrite && <Composer object={object} recordId={recordId} onAdded={reload} />}
+      {canWrite && <Composer object={object} recordId={recordId} onAdded={() => (reload(), invalidate(`record:${object.key}:${recordId}`))} />}
       <div className="flex items-center gap-1">
         {FILTERS.map((f) => (
           <button

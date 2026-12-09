@@ -14,6 +14,7 @@ import { recordTitle, stageField } from "../fields";
 import { ObjectIcon } from "../object-icon";
 import { firstOfType, QuickActions } from "../quick-actions";
 import { DetailsPanel } from "./details-panel";
+import { FirstResponse } from "./first-response";
 import { StageBar } from "./stage-bar";
 import { Timeline } from "./timeline";
 
@@ -133,6 +134,7 @@ export function RecordPage({ objectKey, id }: { objectKey: string; id: string })
               email={firstOfType(record.data, object.fields, "email")}
             />
           )}
+          {record && <FirstResponse object={object} record={record} />}
           <div className="ml-auto flex items-center gap-1.5">
             {record && (
               <OwnerPicker
