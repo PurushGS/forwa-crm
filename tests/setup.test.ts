@@ -9,7 +9,7 @@ let stepRuns = 0;
 beforeAll(async () => {
   ws = await setupWorkspace();
   registerSystemFields("test", "lead", [
-    { key: "enquiry_count", label: "Enquiry count", type: "number", showInTable: false },
+    { key: "test_score", label: "Test score", type: "number", showInTable: false },
     { key: "city", label: "Renamed City", type: "text" },
   ]);
   registerSystemFields("test", "no_such_object", [{ key: "x", label: "X", type: "text" }]);
@@ -20,12 +20,12 @@ afterAll(() => invalidateMetadata(ws.workspace.id));
 describe("ensureDefaultSchema", () => {
   it("adds missing system fields to existing workspaces, keeps existing ones, and is idempotent", async () => {
     const first = await ensureDefaultSchema(ws.workspace.id);
-    expect(first.addedFields).toEqual(["lead.enquiry_count"]);
-    expect(first.steps).toEqual(["test.count"]);
+    expect(first.addedFields).toEqual(["lead.test_score"]);
+    expect(first.steps).toContain("test.count");
     const lead = await getObject(ws.workspace.id, "lead");
-    const added = lead.fields.find((f) => f.key === "enquiry_count")!;
+    const added = lead.fields.find((f) => f.key === "test_score")!;
     expect(added).toMatchObject({ type: "number", isSystem: true, showInTable: false });
-    expect(added.position).toBeGreaterThan(Math.max(...lead.fields.filter((f) => f.key !== "enquiry_count").map((f) => f.position)));
+    expect(added.position).toBeGreaterThan(Math.max(...lead.fields.filter((f) => f.key !== "test_score").map((f) => f.position)));
     expect(lead.fields.find((f) => f.key === "city")?.label).toBe("City");
 
     const again = await ensureDefaultSchema(ws.workspace.id);

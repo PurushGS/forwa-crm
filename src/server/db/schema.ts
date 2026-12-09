@@ -171,6 +171,8 @@ export const records = pgTable(
     data: jsonb("data").$type<Record<string, unknown>>().notNull().default({}),
     ownerId: uuid("owner_id").references(() => users.id, { onDelete: "set null" }),
     searchText: text("search_text").notNull().default(""),
+    /** Digits of every phone field, each followed by ';' (F14 phone search). Null when the record has no phone. */
+    searchDigits: text("search_digits"),
     createdBy: uuid("created_by"),
     source: text("source").notNull().default("ui"),
     createdAt: createdAt(),
@@ -188,6 +190,8 @@ export const records = pgTable(
     index("records_search_prefix_idx").on(t.workspaceId, sql`left(${t.searchText}, 64) text_pattern_ops`).where(sql`deleted_at is null`),
     index("records_data_gin").using("gin", sql`${t.data} jsonb_path_ops`),
     index("records_search_trgm").using("gin", sql`${t.searchText} gin_trgm_ops`),
+    // Phone search in any format: suffix match `like '%<digits>;%'` (see searchCondition).
+    index("records_search_digits_trgm").using("gin", sql`${t.searchDigits} gin_trgm_ops`).where(sql`search_digits is not null`),
   ],
 );
 
@@ -217,6 +221,7 @@ export const ACTIVITY_TYPES = [
   "webhook",
   "imported",
   "deleted",
+  "re_enquiry",
 ] as const;
 export type ActivityType = (typeof ACTIVITY_TYPES)[number];
 
@@ -323,6 +328,7 @@ export const EVENT_TYPES = [
   "record.updated",
   "record.deleted",
   "record.stage_changed",
+  "record.re_enquired",
   "activity.created",
   "task.created",
   "task.completed",

@@ -10,6 +10,7 @@
  * query per batch rather than per row. A 1,000-row import calls each hook once per phase.
  *
  * Phases, in order:
+ *   mapInput(obj, input)     raw caller input -> input, before validation (sync, pure; aliases only)
  *   beforeCreate(ctx, rows)  mutate row.data / row.ownerId, or ctx.reject(row, error)
  *   beforeUpdate(ctx, rows)  mutate row.data (the merged next state) / row.ownerId, or reject
  *   afterWrite(ctx, written) return extra activities / domain events, logged in the same tx
@@ -81,6 +82,12 @@ export type RecordHook = {
   objects?: string[];
   /** Lower runs first. Default 100. */
   order?: number;
+  /**
+   * Rewrite raw input before validation, e.g. accept `utmSource` / `utm: {source}` as aliases of a
+   * field. Runs inside normalizeData, so every write path (REST, MCP, webhook, import) gets it. Must be
+   * pure and idempotent (input may be normalized twice); return a new object, never mutate `input`.
+   */
+  mapInput?: (obj: ObjectDef, input: RecordData) => RecordData;
   beforeCreate?: (ctx: HookContext, rows: CreateRow[]) => Promise<void> | void;
   beforeUpdate?: (ctx: HookContext, rows: UpdateRow[]) => Promise<void> | void;
   /** `created` and `updated` hold rows actually written; unchanged upsert matches are in `updated` with empty `changes`. */
@@ -101,6 +108,13 @@ export function registerRecordHook(hook: RecordHook): () => void {
 }
 
 export const hooksFor = (obj: ObjectDef) => registry.filter((h) => !h.objects || h.objects.includes(obj.key));
+
+/** Apply every mapInput hook for `obj` to raw input (see RecordHook.mapInput). */
+export function mapInput(obj: ObjectDef, input: RecordData): RecordData {
+  let out = input;
+  for (const hook of hooksFor(obj)) if (hook.mapInput) out = hook.mapInput(obj, out);
+  return out;
+}
 
 export type HookScope = Omit<HookContext, "reject"> & { onReject?: (index: number, error: AppError) => void };
 

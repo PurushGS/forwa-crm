@@ -11,7 +11,7 @@ import { getObject } from "../metadata/service";
 import { runAfterWrite, runBeforeCreate, runBeforeUpdate, type CreateRow, type HookScope, type UpdateRow, type WrittenRecord } from "./hooks";
 import "./hooks.registry";
 import { extractKeys, findByKeys, keyId } from "./keys";
-import { buildSearchText, diffData, mergeData, normalizeData, stageField, type RecordData } from "./values";
+import { buildSearchDigits, buildSearchText, diffData, mergeData, normalizeData, stageField, type RecordData } from "./values";
 
 export const BULK_MAX = 1000;
 
@@ -176,6 +176,7 @@ async function insertMany(
       data,
       ownerId: draft.ownerId,
       searchText: buildSearchText(obj, data),
+      searchDigits: buildSearchDigits(obj, data),
       createdBy: actor.userId,
       source: opts.source,
       createdAt: now,
@@ -262,7 +263,7 @@ async function updateMany(
   // A key an update would add may already belong to another record: report per row, never steal it.
   const keyOwners = await findByKeys(tx, obj.id, candidates.flatMap((c) => extractKeys(obj, c.next)));
   const stageKey = stageField(obj)?.key;
-  const changed: { id: string; data: RecordData; st: string; owner: string | null }[] = [];
+  const changed: { id: string; data: RecordData; st: string; sd: string | null; owner: string | null }[] = [];
   const written: WrittenRecord[] = [...unchanged];
   const activities: NewActivity[] = [];
   for (const { row, p, next, changes, ownerChanged, owner } of candidates) {
@@ -272,7 +273,7 @@ async function updateMany(
       updates.delete(row.id);
       continue;
     }
-    changed.push({ id: row.id, data: next, st: buildSearchText(obj, next), owner });
+    changed.push({ id: row.id, data: next, st: buildSearchText(obj, next), sd: buildSearchDigits(obj, next), owner });
     written.push({ id: row.id, data: next, ownerId: owner, before: { data: row.data, ownerId: row.ownerId }, changes });
 
     const { [stageKey ?? ""]: stageChange, ...fieldChanges } = changes;
@@ -290,8 +291,8 @@ async function updateMany(
   if (!changed.length) return { matched, written };
 
   await tx.execute(sql`
-    update records r set data = v.data, search_text = v.st, owner_id = v.owner, updated_at = now()
-    from jsonb_to_recordset(${JSON.stringify(changed)}::jsonb) as v(id uuid, data jsonb, st text, owner uuid)
+    update records r set data = v.data, search_text = v.st, search_digits = v.sd, owner_id = v.owner, updated_at = now()
+    from jsonb_to_recordset(${JSON.stringify(changed)}::jsonb) as v(id uuid, data jsonb, st text, sd text, owner uuid)
     where r.id = v.id`);
 
   // Re-derive unique keys for changed rows (e.g. a phone added via an email match).

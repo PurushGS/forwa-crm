@@ -13,7 +13,7 @@ import { buildOrder, buildWhere, type ListQuery } from "./filters";
 import { runAfterWrite, runBeforeCreate, runBeforeUpdate, type CreateRow, type HookScope, type UpdateRow } from "./hooks";
 import "./hooks.registry";
 import { claimKeys, extractKeys, findByKeys, releaseKeys, syncKeys } from "./keys";
-import { buildSearchText, diffData, mergeData, normalizeData, stageField, type NormalizeOptions, type RecordData } from "./values";
+import { buildSearchDigits, buildSearchText, diffData, mergeData, normalizeData, stageField, type NormalizeOptions, type RecordData } from "./values";
 
 export type CrmRecord = {
   id: string;
@@ -183,6 +183,7 @@ export async function createRecord(actor: Actor, objectKey: string, input: Recor
         data,
         ownerId,
         searchText: buildSearchText(obj, data),
+        searchDigits: buildSearchDigits(obj, data),
         createdBy: actor.userId,
         source,
       })
@@ -240,6 +241,7 @@ export async function updateRecord(actor: Actor, objectKey: string, id: string, 
       .set({
         data: next,
         searchText: buildSearchText(obj, next),
+        searchDigits: buildSearchDigits(obj, next),
         updatedAt: new Date(),
         ...(ownerChanged ? { ownerId: draft.ownerId } : {}),
       })

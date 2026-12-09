@@ -4,4 +4,6 @@
  * keep them sorted, so parallel branches merge without conflicts. Order comes from `order`, not
  * from the import order here.
  */
+import "../capture/record-hooks";
+
 export {};

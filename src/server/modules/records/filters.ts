@@ -221,11 +221,29 @@ export function buildWhere(actor: Actor, obj: ObjectDef, query: ListQuery): SQL 
 export const MIN_CONTAINS_LENGTH = 3;
 export const SEARCH_PREFIX_LENGTH = 64;
 
+/** Fewest digits a phone-like query needs before it is matched as a number suffix. */
+export const MIN_PHONE_DIGITS = 6;
+const PHONE_QUERY = /^[\d\s()+\-.]+$/;
+
 /**
- * `q` (already lowercased) against search_text. 1–2 characters become a prefix range on
+ * F14: a query made of digits and phone punctuation ("+91 98765 43210", "098765-43210") becomes the
+ * number's last 10 digits (or all of them when shorter), matched as a suffix of a stored phone.
+ * Country code and trunk-0 variants all end in the same 10 digits. Null for anything else.
+ */
+export function phoneSearchDigits(q: string): string | null {
+  if (!PHONE_QUERY.test(q)) return null;
+  const digits = q.replace(/\D/g, "");
+  return digits.length >= MIN_PHONE_DIGITS ? digits.slice(-10) : null;
+}
+
+/**
+ * `q` (already lowercased) against search_text. Phone-like queries also match search_digits
+ * (records_search_digits_trgm) so any spelling of a number finds it. 1–2 characters become a prefix range on
  * left(search_text, 64), served by the records_search_prefix_idx btree (text_pattern_ops operators).
  */
 export function searchCondition(q: string): SQL {
+  const digits = phoneSearchDigits(q);
+  if (digits) return sql`(r.search_digits like ${`%${digits};%`} or r.search_text ilike ${`%${escapeLike(q)}%`})`;
   if (q.length >= MIN_CONTAINS_LENGTH) return sql`r.search_text ilike ${`%${escapeLike(q)}%`}`;
   const head = sql.raw(`left(r.search_text, ${SEARCH_PREFIX_LENGTH})`);
   const next = q.slice(0, -1) + String.fromCodePoint(q.codePointAt(q.length - 1)! + 1);

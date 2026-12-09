@@ -2,6 +2,7 @@ import { z } from "zod";
 import { AppError } from "../../lib/errors";
 import { toE164 } from "../../lib/phone";
 import type { FieldDef, ObjectDef } from "../metadata/service";
+import { mapInput } from "./hooks";
 
 export type RecordData = Record<string, unknown>;
 
@@ -133,7 +134,8 @@ export type NormalizeOptions = {
  * Validate and coerce a data payload against the object's field definitions.
  * Returns only known keys; `null` means "clear this field".
  */
-export function normalizeData(obj: ObjectDef, input: RecordData, opts: NormalizeOptions): RecordData {
+export function normalizeData(obj: ObjectDef, raw: RecordData, opts: NormalizeOptions): RecordData {
+  const input = mapInput(obj, raw);
   const byKey = new Map(obj.fields.map((f) => [f.key, f]));
   const out: RecordData = {};
   const errors: Record<string, string> = {};
@@ -184,6 +186,19 @@ export function buildSearchText(obj: ObjectDef, data: RecordData): string {
     .map((f) => String(data[f.key]).toLowerCase())
     .join(" ")
     .slice(0, 4000);
+}
+
+/**
+ * F14: digits of every phone value, each terminated by ';' ("919876543210;"), so a search can match
+ * a number's suffix with `like '%<last digits>;%'` on the trigram index. Null without phones.
+ */
+export function buildSearchDigits(obj: ObjectDef, data: RecordData): string | null {
+  const out = obj.fields
+    .filter((f) => f.type === "phone" && data[f.key] != null)
+    .map((f) => `${String(data[f.key]).replace(/\D/g, "")};`)
+    .filter((d) => d.length > 1)
+    .join("");
+  return out || null;
 }
 
 export function diffData(before: RecordData, after: RecordData): Record<string, { from: unknown; to: unknown }> {
