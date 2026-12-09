@@ -55,3 +55,5 @@ These rules apply to every agent and LLM working in this repo (Claude, Codex, op
 
 **Style**
 - Keep modules small. Add comments only where something is non-obvious. Match the surrounding code.
+
+- **Never use `git stash`.** The stash stack is shared by every git worktree; parallel agents will pop each other's work (this happened in v0.1.1). Use a WIP commit on your own branch instead.
