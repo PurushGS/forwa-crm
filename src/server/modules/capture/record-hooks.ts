@@ -39,10 +39,11 @@ export function ordinal(n: number): string {
   return t >= 11 && t <= 13 ? `${n}th` : `${n}${["th", "st", "nd", "rd"][n % 10] ?? "th"}`;
 }
 
-function fillFirst(ctx: HookContext, data: RecordData, fallback: (a: (typeof ATTRIBUTES)[number]) => unknown) {
+/** Fill empty first_* from what was known before this write (`prior`), else from this write's last_*. */
+function fillFirst(ctx: HookContext, data: RecordData, prior: (a: (typeof ATTRIBUTES)[number]) => unknown) {
   for (const a of ATTRIBUTES) {
     if (!has(ctx, first(a)) || data[first(a)] != null) continue;
-    const v = data[last(a)] ?? fallback(a);
+    const v = prior(a) ?? data[last(a)];
     if (v != null) data[first(a)] = v;
   }
 }
