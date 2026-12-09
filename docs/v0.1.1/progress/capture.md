@@ -1,6 +1,6 @@
 # capture: F12 UTM first/last touch, F13 re-enquiry, F14 phone search
 
-Branch: feat/capture · Worktree: ../crm-capture · Port: 3305 · Updated: 2026-12-10 00:50
+Branch: feat/capture · Worktree: ../crm-capture · Port: 3305 · Updated: 2026-12-10 01:00 (paused by user; all work committed, nothing in progress)
 
 ## Done
 - Migration `drizzle/0009_capture.sql`: `records.search_digits` + `records_search_digits_trgm` (GIN trigram, partial `where search_digits is not null`). Commit dba3937.
@@ -31,7 +31,7 @@ Branch: feat/capture · Worktree: ../crm-capture · Port: 3305 · Updated: 2026-
 - Migrator runs in one transaction, so `CREATE INDEX CONCURRENTLY` can't be in the migration; it uses `IF NOT EXISTS` and the SQL comment shows the CONCURRENTLY statement to run first on big DBs.
 
 ## Gotchas
-- **Never use `git stash` in a worktree:** the stash is shared by all worktrees. A concurrent stash from another agent swapped work between feat/access and feat/capture once (recovered from the dangling commits).
+- **Never use `git stash` in a worktree:** the stash is shared by all worktrees. On 2026-12-10 00:07 a concurrent stash swapped work between feat/access and feat/capture. **Nothing was lost:** capture's stash (dangling 23a084b) was re-applied, and `git diff 23a084b HEAD` on its files is empty. Access's stash is dangling 5acdb4f; its worktree had already recovered. Make WIP commits instead.
 - Run `pnpm db:upgrade` after pulling: fields come from `capture/setup.ts`; the backfill fills search_digits for old rows.
 - `pnpm typecheck` needs `npx next typegen` once in a fresh worktree (LayoutProps).
 
