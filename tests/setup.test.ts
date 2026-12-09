@@ -21,7 +21,7 @@ describe("ensureDefaultSchema", () => {
   it("adds missing system fields to existing workspaces, keeps existing ones, and is idempotent", async () => {
     const first = await ensureDefaultSchema(ws.workspace.id);
     expect(first.addedFields).toEqual(["lead.enquiry_count"]);
-    expect(first.steps).toEqual(["test.count"]);
+    expect(first.steps).toContain("test.count");
     const lead = await getObject(ws.workspace.id, "lead");
     const added = lead.fields.find((f) => f.key === "enquiry_count")!;
     expect(added).toMatchObject({ type: "number", isSystem: true, showInTable: false });

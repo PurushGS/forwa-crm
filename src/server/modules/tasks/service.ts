@@ -1,13 +1,14 @@
 import { and, asc, eq, sql, type SQL } from "drizzle-orm";
 import { z } from "zod";
 import type { Actor } from "../../auth/actor";
-import { assertCan, can } from "../../auth/policy";
+import { assertCan } from "../../auth/policy";
 import { db } from "../../db/client";
 import { records, tasks } from "../../db/schema";
 import { forbidden, notFound } from "../../lib/errors";
 import { patchSchema } from "../../lib/zod";
 import { logActivities } from "../activities/log";
 import { enqueueEvents } from "../events/outbox";
+import { ownerScope, recordAccessAll, scopeOf } from "../access/service";
 import { getObjectById } from "../metadata/service";
 import { assertOwnerAssignable } from "../records/service";
 
@@ -37,22 +38,26 @@ export type Task = ReturnType<typeof serialize>;
 
 export type TaskQuery = { assignee?: string | null; status?: "open" | "done" | null; recordId?: string | null };
 
-const recordScope = (actor: Actor): SQL =>
-  can(actor, "records.read_all") ? sql`true` : actor.userId ? eq(records.ownerId, actor.userId) : sql`false`;
+/** Same visibility as the records list (scope + locked views), as a predicate on the joined `records` row. */
+const recordVisible = async (actor: Actor): Promise<SQL> => {
+  const access = await recordAccessAll(actor);
+  return sql`exists (select 1 from records r where r.id = ${records.id} and ${access.where})`;
+};
+
+/** Tasks follow the role's scope on their assignee: own tasks, the team's tasks, or all. */
+const assigneeScope = async (actor: Actor): Promise<SQL> => ownerScope(actor, await scopeOf(actor), sql`${tasks.assigneeId}`);
 
 export async function listTasks(actor: Actor, q: TaskQuery): Promise<Task[]> {
-  const where: SQL[] = [eq(tasks.workspaceId, actor.workspaceId)];
+  const where: SQL[] = [eq(tasks.workspaceId, actor.workspaceId), await assigneeScope(actor)];
   const assignee = q.assignee === "me" ? actor.userId : q.assignee;
-  // Agents only ever see their own tasks.
-  if (!can(actor, "records.read_all")) where.push(actor.userId ? eq(tasks.assigneeId, actor.userId) : sql`false`);
-  else if (assignee) where.push(eq(tasks.assigneeId, assignee));
+  if (assignee) where.push(eq(tasks.assigneeId, assignee));
   if (q.status) where.push(eq(tasks.status, q.status));
   if (q.recordId) where.push(eq(tasks.recordId, q.recordId));
   const rows = await db
     .select({ t: tasks, data: records.data, objectId: records.objectId })
     .from(tasks)
     // Only join records the actor may see, in this workspace; otherwise the task shows no record title.
-    .leftJoin(records, and(eq(records.id, tasks.recordId), eq(records.workspaceId, actor.workspaceId), sql`${records.deletedAt} is null`, recordScope(actor)))
+    .leftJoin(records, and(eq(records.id, tasks.recordId), eq(records.workspaceId, actor.workspaceId), sql`${records.deletedAt} is null`, await recordVisible(actor)))
     .where(and(...where))
     .orderBy(sql`${tasks.status} = 'done'`, asc(sql`coalesce(${tasks.dueAt}, 'infinity'::timestamptz)`), asc(tasks.createdAt))
     .limit(500);
@@ -67,11 +72,10 @@ export async function listTasks(actor: Actor, q: TaskQuery): Promise<Task[]> {
 
 async function assertRecordVisible(actor: Actor, recordId: string) {
   const [row] = await db
-    .select({ ownerId: records.ownerId })
+    .select({ id: records.id })
     .from(records)
-    .where(and(eq(records.id, recordId), eq(records.workspaceId, actor.workspaceId), sql`deleted_at is null`));
+    .where(and(eq(records.id, recordId), eq(records.workspaceId, actor.workspaceId), sql`deleted_at is null`, await recordVisible(actor)));
   if (!row) throw notFound("Record");
-  if (!can(actor, "records.read_all") && row.ownerId !== actor.userId) throw notFound("Record");
 }
 
 export async function createTask(actor: Actor, input: z.input<typeof taskInputSchema>): Promise<Task> {
@@ -96,7 +100,8 @@ export async function updateTask(actor: Actor, id: string, input: z.input<typeof
   const parsed = taskPatchSchema.parse(input);
   const [current] = await db.select().from(tasks).where(and(eq(tasks.id, id), eq(tasks.workspaceId, actor.workspaceId)));
   if (!current) throw notFound("Task");
-  if (!can(actor, "records.read_all") && current.assigneeId !== actor.userId) throw forbidden();
+  const [inScope] = await db.select({ id: tasks.id }).from(tasks).where(and(eq(tasks.id, id), await assigneeScope(actor)));
+  if (!inScope) throw forbidden();
   if (parsed.assigneeId !== undefined) await assertOwnerAssignable(actor, [parsed.assigneeId]);
   if (parsed.recordId) await assertRecordVisible(actor, parsed.recordId);
   const completing = parsed.status === "done" && current.status !== "done";

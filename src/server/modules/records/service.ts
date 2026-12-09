@@ -7,6 +7,7 @@ import { records, users, type ViewFilter, type ViewSort } from "../../db/schema"
 import { AppError, forbidden, notFound } from "../../lib/errors";
 import { logActivities, type NewActivity } from "../activities/log";
 import { enqueueEvents, type DomainEvent } from "../events/outbox";
+import { ownerScope, recordAccess, scopeOf } from "../access/service";
 import { getObject, type ObjectDef } from "../metadata/service";
 import { getView } from "../views/service";
 import { buildOrder, buildWhere, type ListQuery } from "./filters";
@@ -85,12 +86,14 @@ export async function listRecords(actor: Actor, objectKey: string, params: ListP
   const query = await resolveListQuery(actor, params);
   const page = Math.max(1, params.page ?? 1);
   const pageSize = Math.min(200, Math.max(1, params.pageSize ?? 50));
-  const where = buildWhere(actor, obj, query);
+  const access = await recordAccess(actor, obj);
+  const where = buildWhere(actor, obj, query, access);
   const [rows, count] = await Promise.all([
     db.execute<Row>(sql`${SELECT} where ${where} order by ${buildOrder(obj, query.sort)} limit ${pageSize} offset ${(page - 1) * pageSize}`),
     countRecords(where),
   ]);
-  return { records: [...rows].map((r) => toRecord(obj, r)), meta: { page, pageSize, ...count } };
+  // `locked`: the locked views constraining this actor (the UI shows a badge).
+  return { records: [...rows].map((r) => toRecord(obj, r)), meta: { page, pageSize, ...count, ...(access.locked.length ? { locked: access.locked } : {}) } };
 }
 
 /** Exact counts up to this many rows; above it the total is the planner's estimate. */
@@ -111,7 +114,7 @@ async function countRecords(where: SQL): Promise<{ total: number; totalIsEstimat
 
 async function loadRow(tx: DbOrTx, actor: Actor, obj: ObjectDef, id: string, lock = false): Promise<Row> {
   if (!z.uuid().safeParse(id).success) throw notFound("Record");
-  const where = buildWhere(actor, obj, {});
+  const where = buildWhere(actor, obj, {}, await recordAccess(actor, obj));
   const rows = await tx.execute<Row>(
     lock
       ? sql`select r.id, r.data, r.owner_id, null as owner_name, r.created_at, r.updated_at, r.source from records r where ${where} and r.id = ${id} for update`
@@ -137,11 +140,20 @@ export async function assertOwnerAssignable(actor: Actor, ownerIds: (string | nu
   const wanted = [...new Set(ownerIds.filter((o): o is string => !!o))];
   if (!wanted.length) return;
   if (!can(actor, "records.reassign") && wanted.some((o) => o !== actor.userId)) throw forbidden("You can only assign records to yourself");
-  const found = await db
-    .select({ id: users.id })
+  const found = await assignableOwners(actor, wanted);
+  if (found.size !== wanted.length) throw new AppError("validation_failed", "ownerId does not match a user in this workspace");
+  if ([...found.values()].some((ok) => !ok)) throw forbidden("You can only assign records within your team");
+}
+
+/** Which of `ids` are users of this workspace (keys), and whether the actor's scope lets it assign to them (values). */
+export async function assignableOwners(actor: Actor, ids: string[]): Promise<Map<string, boolean>> {
+  if (!ids.length) return new Map();
+  const scope = await scopeOf(actor);
+  const rows = await db
+    .select({ id: users.id, ok: sql<boolean>`${ownerScope(actor, scope, sql`${users.id}`)}` })
     .from(users)
-    .where(and(eq(users.workspaceId, actor.workspaceId), inArray(users.id, wanted)));
-  if (found.length !== wanted.length) throw new AppError("validation_failed", "ownerId does not match a user in this workspace");
+    .where(and(eq(users.workspaceId, actor.workspaceId), inArray(users.id, ids)));
+  return new Map(rows.map((r) => [r.id, !!r.ok]));
 }
 
 /** Owner for a new record: explicit, else the acting user. Agents always own what they create. */

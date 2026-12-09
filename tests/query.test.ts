@@ -3,6 +3,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { db } from "@/server/db/client";
 import { createObject, getObject } from "@/server/modules/metadata/service";
 import { bulkWrite } from "@/server/modules/records/bulk";
+import { recordAccess } from "@/server/modules/access/service";
 import { buildOrder, buildWhere } from "@/server/modules/records/filters";
 import { createRecord, EXACT_COUNT_LIMIT, listRecords } from "@/server/modules/records/service";
 import { searchRecords } from "@/server/modules/search/service";
@@ -90,6 +91,7 @@ describe("1–2 character search uses a prefix match (QA #16)", () => {
 async function plan(objectKey: string, query: Parameters<typeof buildWhere>[2], opts: { actor?: typeof ws.admin; ordered?: boolean; drop?: string[] } = {}) {
   const obj = await getObject(ws.workspace.id, objectKey);
   const actor = opts.actor ?? ws.admin;
+  const access = await recordAccess(actor, obj);
   let out = "";
   await db
     .transaction(async (tx) => {
@@ -98,8 +100,8 @@ async function plan(objectKey: string, query: Parameters<typeof buildWhere>[2], 
       for (const idx of opts.drop ?? []) await tx.execute(sql.raw(`drop index ${idx}`));
       const rows = await tx.execute<{ "QUERY PLAN": string }>(
         opts.ordered === false
-          ? sql`explain select count(*) from records r where ${buildWhere(actor, obj, query)}`
-          : sql`explain select r.id from records r where ${buildWhere(actor, obj, query)} order by ${buildOrder(obj, query.sort)} limit 50`,
+          ? sql`explain select count(*) from records r where ${buildWhere(actor, obj, query, access)}`
+          : sql`explain select r.id from records r where ${buildWhere(actor, obj, query, access)} order by ${buildOrder(obj, query.sort)} limit 50`,
       );
       out = rows.map((r) => r["QUERY PLAN"]).join("\n");
       tx.rollback();

@@ -36,6 +36,13 @@
       "when": 1796821391393,
       "tag": "0004_shared_foundation",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796841219474,
+      "tag": "0005_access",
+      "breakpoints": true
     }
   ]
 }

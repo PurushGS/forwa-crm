@@ -1,16 +1,19 @@
-import { and, eq, inArray, sql } from "drizzle-orm";
+import { and, inArray, sql } from "drizzle-orm";
 import type { Actor } from "../../auth/actor";
 import { assertCan, can } from "../../auth/policy";
 import { db } from "../../db/client";
-import { records, users, type ActivityType } from "../../db/schema";
+import { records, type ActivityType } from "../../db/schema";
 import { AppError } from "../../lib/errors";
 import { uuidv7 } from "../../lib/ids";
+import { recordAccess } from "../access/service";
 import { logActivities, type NewActivity } from "../activities/log";
 import { enqueueEvents, type DomainEvent } from "../events/outbox";
 import { getObject } from "../metadata/service";
+import { buildWhere } from "./filters";
 import { runAfterWrite, runBeforeCreate, runBeforeUpdate, type CreateRow, type HookScope, type UpdateRow, type WrittenRecord } from "./hooks";
 import "./hooks.registry";
 import { extractKeys, findByKeys, keyId } from "./keys";
+import { assignableOwners } from "./service";
 import { buildSearchText, diffData, mergeData, normalizeData, stageField, type RecordData } from "./values";
 
 export const BULK_MAX = 1000;
@@ -29,15 +32,8 @@ type Prepared = { index: number; data: RecordData; ownerId: string | null | unde
 
 const message = (e: unknown) => (e instanceof AppError ? e.message : e instanceof Error ? e.message : String(e));
 
-async function validOwnerIds(actor: Actor, items: BulkItem[]): Promise<Set<string>> {
-  const wanted = [...new Set(items.map((i) => i.ownerId).filter((o): o is string => !!o))];
-  if (!wanted.length) return new Set();
-  const rows = await db
-    .select({ id: users.id })
-    .from(users)
-    .where(and(eq(users.workspaceId, actor.workspaceId), inArray(users.id, wanted)));
-  return new Set(rows.map((r) => r.id));
-}
+/** Owner ids in the batch that exist (keys) and that the actor's scope may assign to (values). */
+const validOwnerIds = (actor: Actor, items: BulkItem[]) => assignableOwners(actor, [...new Set(items.map((i) => i.ownerId).filter((o): o is string => !!o))]);
 
 /**
  * Write up to BULK_MAX records in one transaction: one key lookup, one multi-row insert, one
@@ -60,6 +56,7 @@ export async function bulkWrite(actor: Actor, objectKey: string, items: BulkItem
       const data = normalizeData(obj, item.data ?? {}, { unknown: opts.unknown ?? "strip", requireAll: false });
       if (item.ownerId && !owners.has(item.ownerId)) throw new AppError("validation_failed", "ownerId does not match a user");
       if (item.ownerId !== undefined && !reassign && item.ownerId !== actor.userId) throw new AppError("forbidden", "You can only assign records to yourself");
+      if (item.ownerId && reassign && !owners.get(item.ownerId)) throw new AppError("forbidden", "You can only assign records within your team");
       const keys = extractKeys(obj, data);
       const dup = opts.mode === "upsert" ? keys.map((k) => byKey.get(keyId(k))).find(Boolean) : undefined;
       if (dup) {
@@ -217,6 +214,11 @@ async function updateMany(
   const { actor, obj } = scope;
   if (!updates.size) return { matched: 0, written: [] };
   const ids = [...updates.keys()];
+  // Matches the actor can't see (scope, locked views) fail per row, exactly like a PATCH would.
+  const visibleRows = await tx.execute<{ id: string }>(
+    sql`select r.id from records r where ${buildWhere(actor, obj, {}, await recordAccess(actor, obj))} and r.id in (${sql.join(ids.map((id) => sql`${id}::uuid`), sql`, `)})`,
+  );
+  const visible = new Set([...visibleRows].map((r) => r.id));
   const current = await tx
     .select({ id: records.id, data: records.data, ownerId: records.ownerId })
     .from(records)
@@ -228,7 +230,7 @@ async function updateMany(
   const rowOf = new Map<number, Row>();
   for (const row of current) {
     const p = updates.get(row.id)!;
-    if (!can(actor, "records.read_all") && row.ownerId !== actor.userId) {
+    if (!visible.has(row.id)) {
       fail(p.index, "Matching record belongs to another owner");
       updates.delete(row.id);
       continue;

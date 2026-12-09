@@ -4,7 +4,8 @@ import { markReadSchema } from "../modules/notifications/service";
 import { fieldInputSchema, fieldPatchSchema, objectInputSchema, type ObjectDef } from "../modules/metadata/service";
 import { taskInputSchema, taskPatchSchema } from "../modules/tasks/service";
 import { teamInputSchema, teamPatchSchema } from "../modules/teams/service";
-import { userInputSchema } from "../modules/users/service";
+import { roleInputSchema, rolePatchSchema } from "../modules/roles/service";
+import { userInputSchema, userPatchSchema } from "../modules/users/service";
 import { viewInputSchema, viewPatchSchema } from "../modules/views/service";
 import { inboundInputSchema, inboundPatchSchema } from "../modules/webhooks/inbound";
 import { outboundInputSchema, outboundPatchSchema } from "../modules/webhooks/outbound";
@@ -19,6 +20,16 @@ const OPS: Record<string, Partial<Record<Method, Op>>> = {
   "/api/v1/users": {
     get: { tag: "Workspace", summary: "List users" },
     post: { tag: "Workspace", summary: "Create a user (admin)", body: userInputSchema, status: 201 },
+  },
+  "/api/v1/users/{id}": { patch: { tag: "Workspace", summary: "Update a user's name, role, team or active flag (admin)", body: userPatchSchema } },
+  "/api/v1/roles": {
+    get: { tag: "Workspace", summary: "List roles: permissions and record scope (own | team | all)" },
+    post: { tag: "Workspace", summary: "Create a custom role (admin)", body: roleInputSchema, status: 201 },
+  },
+  "/api/v1/roles/{key}": {
+    get: { tag: "Workspace", summary: "Get a role" },
+    patch: { tag: "Workspace", summary: "Update a role's name, permissions or scope (admin); takes effect on the next request", body: rolePatchSchema },
+    delete: { tag: "Workspace", summary: "Delete a custom role that no user or API key uses (admin)", status: 204 },
   },
   "/api/v1/teams": {
     get: { tag: "Workspace", summary: "List teams with member ids" },
@@ -41,6 +52,7 @@ const OPS: Record<string, Partial<Record<Method, Op>>> = {
     get: { tag: "Views", summary: "List saved views" },
     post: { tag: "Views", summary: "Create a saved view", body: viewInputSchema, status: 201 },
   },
+  "/api/v1/views": { get: { tag: "Views", summary: "Views assigned to my role or team, across objects" } },
   "/api/v1/views/{id}": {
     patch: { tag: "Views", summary: "Update a saved view; omitted properties are unchanged", body: viewPatchSchema },
     delete: { tag: "Views", summary: "Delete a saved view", status: 204 },

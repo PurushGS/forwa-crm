@@ -20,8 +20,13 @@ const workspaceId = () => uuid("workspace_id").notNull().references(() => worksp
 const createdAt = () => timestamp("created_at", { withTimezone: true }).notNull().defaultNow();
 const updatedAt = () => timestamp("updated_at", { withTimezone: true }).notNull().defaultNow();
 
-export const ROLES = ["admin", "manager", "agent", "marketing"] as const;
-export type Role = (typeof ROLES)[number];
+/** Built-in role keys, seeded into every workspace's `roles` table. Workspaces can add their own. */
+export const ROLES = ["admin", "manager", "agent", "marketing", "team_lead", "ops", "finance", "leadership"] as const;
+export type BuiltinRole = (typeof ROLES)[number];
+/** A role key: one of the built-ins or a workspace's custom role. */
+export type Role = BuiltinRole | (string & {});
+export const RECORD_SCOPES = ["own", "team", "all"] as const;
+export type RecordScope = (typeof RECORD_SCOPES)[number];
 
 export const workspaces = pgTable("workspaces", {
   id: id(),
@@ -59,6 +64,23 @@ export const teams = pgTable(
     createdAt: createdAt(),
   },
   (t) => [uniqueIndex("teams_ws_name_uq").on(t.workspaceId, t.name)],
+);
+
+/** Roles as data (F2): what a user or API key may do (permissions) and which records it sees (scope). */
+export const roles = pgTable(
+  "roles",
+  {
+    id: id(),
+    workspaceId: workspaceId(),
+    key: text("key").notNull(),
+    name: text("name").notNull(),
+    permissions: text("permissions").array().notNull().default(sql`'{}'::text[]`),
+    recordScope: text("record_scope").$type<RecordScope>().notNull().default("own"),
+    isSystem: boolean("is_system").notNull().default(false),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [uniqueIndex("roles_ws_key_uq").on(t.workspaceId, t.key)],
 );
 
 /** Round-robin cursor per team. Row-locked (`for update`) inside the record write transaction. */
@@ -272,6 +294,10 @@ export const views = pgTable("views", {
   columns: jsonb("columns").$type<string[] | null>(),
   shared: boolean("shared").notNull().default(true),
   ownerId: uuid("owner_id"),
+  /** F3: the view shows up for these roles / teams. With `locked`, it is also a mandatory filter for them. */
+  assignedRoleKeys: text("assigned_role_keys").array().notNull().default(sql`'{}'::text[]`),
+  assignedTeamIds: uuid("assigned_team_ids").array().notNull().default(sql`'{}'::uuid[]`),
+  locked: boolean("locked").notNull().default(false),
   createdAt: createdAt(),
 });
 

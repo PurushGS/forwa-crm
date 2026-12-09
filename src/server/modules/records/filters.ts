@@ -1,9 +1,9 @@
 import { sql, type SQL } from "drizzle-orm";
 import { z } from "zod";
 import type { Actor } from "../../auth/actor";
-import { can } from "../../auth/policy";
 import type { ViewFilter, ViewSort } from "../../db/schema";
 import { AppError, badRequest } from "../../lib/errors";
+import type { RecordAccess } from "../access/service";
 import type { FieldDef, ObjectDef } from "../metadata/service";
 import { normalizeValue } from "./values";
 
@@ -205,12 +205,12 @@ export function compileFilter(obj: ObjectDef, filter: ViewFilter): SQL {
 
 export type ListQuery = { q?: string; filters?: ViewFilter[]; sort?: ViewSort | null };
 
-/** Full WHERE clause: tenant + object + soft delete + RBAC scope + search + filters. Table alias must be `r`. */
-export function buildWhere(actor: Actor, obj: ObjectDef, query: ListQuery): SQL {
-  const parts: SQL[] = [sql`r.workspace_id = ${actor.workspaceId}`, sql`r.object_id = ${obj.id}`, sql`r.deleted_at is null`];
-  if (!can(actor, "records.read_all")) {
-    parts.push(actor.userId ? sql`r.owner_id = ${actor.userId}` : sql`false`);
-  }
+/**
+ * Full WHERE clause: tenant + object + soft delete + visibility + search + filters. Table alias must be `r`.
+ * `access` (scope + locked views) comes from `recordAccess(actor, obj)` in modules/access.
+ */
+export function buildWhere(actor: Actor, obj: ObjectDef, query: ListQuery, access: RecordAccess): SQL {
+  const parts: SQL[] = [sql`r.workspace_id = ${actor.workspaceId}`, sql`r.object_id = ${obj.id}`, sql`r.deleted_at is null`, access.where];
   const q = query.q?.trim().toLowerCase();
   if (q) parts.push(searchCondition(q));
   for (const f of query.filters ?? []) parts.push(compileFilter(obj, f));

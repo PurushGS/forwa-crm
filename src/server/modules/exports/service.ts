@@ -4,6 +4,7 @@ import Papa from "papaparse";
 import type { Actor } from "../../auth/actor";
 import { assertCan } from "../../auth/policy";
 import { pg } from "../../db/client";
+import { recordAccess } from "../access/service";
 import { getObject } from "../metadata/service";
 import { buildOrder, buildWhere } from "../records/filters";
 import { resolveListQuery, type ListParams } from "../records/service";
@@ -28,7 +29,7 @@ export async function exportCsv(actor: Actor, objectKey: string, params: ListPar
   assertCan(actor, "records.export");
   const obj = await getObject(actor.workspaceId, objectKey);
   const query = await resolveListQuery(actor, params);
-  const where = buildWhere(actor, obj, query); // validates filters before the stream starts
+  const where = buildWhere(actor, obj, query, await recordAccess(actor, obj)); // validates filters before the stream starts
   const { sql: text, params: values } = dialect.sqlToQuery(sql`
     select r.id, r.data, u.email as owner_email, r.created_at, r.updated_at, r.source
     from records r left join users u on u.id = r.owner_id

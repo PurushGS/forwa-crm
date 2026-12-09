@@ -3,9 +3,10 @@ import { z } from "zod";
 import type { Actor } from "../../auth/actor";
 import { assertCan } from "../../auth/policy";
 import { db } from "../../db/client";
-import { apiKeys, ROLES, type Role } from "../../db/schema";
+import { apiKeys, type Role } from "../../db/schema";
 import { randomToken, sha256 } from "../../lib/crypto";
 import { notFound } from "../../lib/errors";
+import { assertRoleExists } from "../roles/service";
 
 export const KEY_PREFIX = "crm_";
 
@@ -20,7 +21,7 @@ const serialize = (k: typeof apiKeys.$inferSelect) => ({
 });
 export type ApiKey = ReturnType<typeof serialize>;
 
-export const apiKeyInputSchema = z.object({ name: z.string().min(1).max(80), role: z.enum(ROLES).default("admin") });
+export const apiKeyInputSchema = z.object({ name: z.string().min(1).max(80), role: z.string().min(1).max(48).default("admin") });
 
 export async function listApiKeys(actor: Actor): Promise<ApiKey[]> {
   assertCan(actor, "integrations.manage");
@@ -32,6 +33,7 @@ export async function listApiKeys(actor: Actor): Promise<ApiKey[]> {
 export async function createApiKey(actor: Actor, input: z.input<typeof apiKeyInputSchema>): Promise<ApiKey & { key: string }> {
   assertCan(actor, "integrations.manage");
   const parsed = apiKeyInputSchema.parse(input);
+  await assertRoleExists(actor.workspaceId, parsed.role);
   const prefix = randomToken(6).replace(/[-_]/g, "x").slice(0, 8);
   const key = `${KEY_PREFIX}${prefix}_${randomToken(24)}`;
   const [row] = await db
