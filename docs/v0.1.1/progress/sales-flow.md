@@ -1,6 +1,6 @@
 # sales-flow: F8 dispositions, F9 follow-ups, F10 lost reason, F11 consent/DND
 
-Branch: feat/sales-flow · Worktree: ../crm-sales-flow · Port: 3304 · Updated: 2026-12-10
+Branch: feat/sales-flow · Worktree: ../crm-sales-flow · Port: 3304 · Updated: 2026-12-10 (paused by user; feature work complete)
 
 ## Done
 - Server (commit 476b54c)
@@ -14,6 +14,9 @@ Branch: feat/sales-flow · Worktree: ../crm-sales-flow · Port: 3304 · Updated:
   - Seed uses the new fields (next_follow_up_at, lost_reason on lost leads, some DND, real dispositions).
 - Tests (commit 38f1752): `tests/sales-flow.test.ts` (15 tests). Adjusted `tests/setup.test.ts` (steps `toContain`) and the lost fixture in `tests/filters.test.ts` (now needs a lost_reason).
 - UI (commit f761e3b): `src/components/crm/sales/*` (log-call composer, lost-reason dialog, badges, helpers); record page header (DND badge, follow-up chip red when overdue, WhatsApp opt-in hint), timeline call rendering with disposition badge, list quick chips (Due today / Overdue / No follow-up / Untouched, `tz` = browser zone), DND badge in list rows, QuickActions `dnd` (WhatsApp disabled, call flagged), filter builder ops, details panel honours readOnly/deprecated, settings keeps the flags on edit.
+
+## In progress
+- Nothing. All F8–F11 work is committed; paused at the user's request after the final report.
 
 ## API changes (for CONTRACT "v0.1.1 additions")
 - Lead system fields: `last_disposition` (select), `last_disposition_at` (datetime), `next_follow_up_at` (datetime), `lost_reason` (select), `lost_reason_note` (textarea), `dnd`, `whatsapp_opt_in`, `email_opt_out` (boolean), `consent_updated_at` (datetime, read-only), `consent_source` (text). `follow_up_date` is no longer in the template; existing workspaces keep it as "Follow-up Date (old)", `config.deprecated: true`, hidden.
@@ -39,6 +42,8 @@ Branch: feat/sales-flow · Worktree: ../crm-sales-flow · Port: 3304 · Updated:
 - Run `pnpm db:upgrade` after pulling: the fields come from `sales/setup.ts`.
 - `tests/query.test.ts › agent lists use records_owner_created_idx` can flake in the full suite (planner picks another index on tiny tables); it passes on its own.
 - Hooks reject Lost rows without a reason everywhere, including CSV imports and seeds.
+- The browser click-through left one dev lead (Karthik Verma, agent1) as Lost/price with DND on and a callback call; `pnpm db:seed` resets it.
+- The Chrome extension's mouse clicks did not reach the page (debugger not attached); DOM clicks via javascript_tool worked.
 
 ## Verify
-pnpm typecheck && pnpm lint && pnpm test && pnpm build   # see final run below
+pnpm typecheck && pnpm lint && pnpm test && pnpm build   # last result: green, 18 files / 149 tests; curl smoke + browser click-through on 3304 OK
