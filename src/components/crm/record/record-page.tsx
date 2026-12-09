@@ -10,6 +10,7 @@ import type { CrmRecord } from "@/lib/types";
 import { invalidate, mutateCache, useApi } from "@/lib/use-api";
 import { errorMessage } from "@/lib/utils";
 import { useApp } from "../app-context";
+import { ReEnquiryBadge } from "../capture";
 import { recordTitle, stageField } from "../fields";
 import { ObjectIcon } from "../object-icon";
 import { firstOfType, QuickActions } from "../quick-actions";
@@ -126,6 +127,7 @@ export function RecordPage({ objectKey, id }: { objectKey: string; id: string })
           ) : (
             <h1 className="min-w-0 truncate text-xl font-semibold tracking-tight">{title}</h1>
           )}
+          {record && <ReEnquiryBadge record={record} />}
           {record && (
             <QuickActions
               size="md"

@@ -6,7 +6,9 @@ export const OWNER_TARGET = "__owner";
 const simplify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
 
 const OWNER_HEADERS = ["owner", "owneremail", "assignedto", "agent"];
-const ALIASES: Record<string, string> = { mobile: "phone", mobilenumber: "phone", contactnumber: "phone", whatsapp: "phone", mail: "email", emailid: "email" };
+const ALIASES: Record<string, string> = { mobile: "phone", mobilenumber: "phone", contactnumber: "phone", whatsapp: "phone", mail: "email", emailid: "email",
+  // F12: UTM columns land in last-touch fields (the server fills first-touch).
+  utmmedium: "last_utm_medium", utmcontent: "last_utm_content", utmterm: "last_utm_term", landingpage: "last_landing_page" };
 
 /**
  * Suggest a field for each header: exact key/label match, then known aliases, then the longest

@@ -6,13 +6,14 @@ import { PATCH as recordPATCH } from "@/app/api/v1/objects/[object]/records/[id]
 import { PUT as recordsPUT, GET as recordsGET } from "@/app/api/v1/objects/[object]/records/route";
 import { GET as searchGET } from "@/app/api/v1/search/route";
 import { db } from "@/server/db/client";
+import { buildOpenApi } from "@/server/http/openapi";
 import { notifications, records, webhookDeliveries } from "@/server/db/schema";
 import { listActivities } from "@/server/modules/activities/service";
 import { normalizeAttributionInput } from "@/server/modules/capture/attribution";
 import { ordinal } from "@/server/modules/capture/record-hooks";
 import { backfillSearchDigits } from "@/server/modules/capture/setup";
 import { runImport } from "@/server/modules/imports/service";
-import { getObject } from "@/server/modules/metadata/service";
+import { getObject, listObjects } from "@/server/modules/metadata/service";
 import { bulkWrite } from "@/server/modules/records/bulk";
 import { buildWhere, phoneSearchDigits } from "@/server/modules/records/filters";
 import { createRecord, getRecord, listRecords, updateRecord, upsertRecord } from "@/server/modules/records/service";
@@ -223,6 +224,12 @@ describe("F13 re-enquiry", () => {
     expect(fresh).toHaveLength(1);
     expect(fresh[0].title).toBe("30 leads enquired again via 3 sources");
     expect(fresh[0].body).toMatch(/and 25 more$/);
+  });
+
+  it("record.re_enquired is documented in OpenAPI and subscribable", async () => {
+    const doc = buildOpenApi(await listObjects(ws.workspace.id), "http://localhost") as { webhooks: Record<string, unknown> };
+    expect(doc.webhooks).toHaveProperty("record.re_enquired");
+    await expect(createOutbound(ws.admin, { name: "Bad", url: "http://127.0.0.1:9/x", events: ["record.re_enquiry" as never] })).rejects.toMatchObject({ name: "ZodError" });
   });
 
   it("ordinals", () => {

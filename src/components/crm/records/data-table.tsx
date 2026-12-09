@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Avatar, Skeleton } from "@/components/ui";
 import type { CrmRecord, FieldDef, ObjectDef, ViewSort } from "@/lib/types";
 import { cn, formatDateTime, timeAgo } from "@/lib/utils";
+import { ReEnquiryBadge } from "../capture";
 import { FieldValue, recordTitle } from "../fields";
 import { firstOfType, QuickActions } from "../quick-actions";
 import { allFields } from "./query";
@@ -114,7 +115,10 @@ export function DataTable({
             <tr key={r.id} onClick={() => router.push(`/o/${object.key}/${r.id}`)} className="group cursor-pointer">
               <td className="sticky left-0 z-[5] h-11 border-b border-border bg-surface pr-3 pl-5 group-hover:bg-hover">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="truncate font-medium">{recordTitle(r, object.primaryField)}</span>
+                  <span className="flex min-w-0 items-center gap-1.5">
+                    <span className="truncate font-medium">{recordTitle(r, object.primaryField)}</span>
+                    <ReEnquiryBadge record={r} className="shrink-0" />
+                  </span>
                   <span className="opacity-0 transition-opacity group-hover:opacity-100">
                     <QuickActions phone={firstOfType(r.data, object.fields, "phone")} email={firstOfType(r.data, object.fields, "email")} />
                   </span>

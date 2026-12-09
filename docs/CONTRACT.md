@@ -41,6 +41,23 @@ Additive only:
 - `GET /api/v1/notifications?unread=1&limit=30` → `{data: Notification[], meta: {unread}}`, where `Notification = {id, type, title, body, recordId, objectKey, readAt, createdAt}`. Returns the acting user's own notifications; API keys get an empty list. `POST /api/v1/notifications/read` `{ids: uuid[]}` or `{all: true}` → `{data: {updated}}`.
 - `User` gains `teamId` and `available`. API keys gain `kind` (`user` by default; semantics are owned by F5).
 
+## v0.1.1 additions (capture: F12, F13, F14)
+
+Additive only:
+- **Lead system fields** (via `pnpm db:upgrade`): `first_utm_source|medium|campaign|content|term`, `first_landing_page`, `first_touch_source`, the same seven as `last_*`, `enquiry_count` (number, read-only, missing = 1) and `last_enquiry_at` (datetime, read-only).
+- **Attribution input mapping** (every write path: REST, MCP, inbound webhooks, CSV/Sheets import):
+
+  | Incoming key | Stored in |
+  |---|---|
+  | `utm_<part>`, `utm<Part>`, `utm: {<part>}` (part = source, medium, campaign, content, term) | `last_utm_<part>`; also `utm_source` / `utm_campaign` (legacy fields keep mirroring the latest value) |
+  | `landing_page`, `landingPage`, `utm: {landing_page}` | `last_landing_page` |
+  | (write source) | `last_touch_source`: the webhook's name, `csv import`, `sheet import`, `api`, `mcp`, `app` |
+  | an explicit `last_*` | wins over the aliases in the same payload |
+
+  Each `first_*` is filled from the previous `last_*` (else the legacy `utm_source`/`utm_campaign`, else this write's `last_*`) while empty, and is never changed afterwards, even when sent explicitly. Exception: a manager/admin PATCH that names the `first_*` key. Aliases that are not fields are consumed, so REST no longer 422s on `utmSource` / `utm`.
+- **Re-enquiry:** an upsert that matches an existing lead (REST `PUT`, `POST …/records/bulk` with `mode: "upsert"`, inbound webhooks, imports, MCP `upsert_record`/`bulk_upsert`; not seed, never `PATCH`) increments `enquiry_count`, sets `last_enquiry_at`, logs a `re_enquiry` activity (`payload: {source, via, enquiryCount, utm}`), notifies the owner (`type: "record.re_enquiry"`, one aggregated notification per owner per batch of up to 1,000 rows) and emits the outbound event **`record.re_enquired`** (`data: {recordId, source, via, enquiryCount, utm, record}`; listed under `webhooks` in `/api/v1/openapi.json`).
+- **Phone search:** `q` on list endpoints and `/api/v1/search` match phones in any spelling: a query of digits plus `+ - ( ) . space` with 6+ digits matches stored phones ending in its last 10 digits (`9876543210`, `+91 98765 43210`, `91-9876543210`, `098765-43210`, `543210`). Backed by `records.search_digits` + `records_search_digits_trgm`.
+
 ## Layering (strict)
 
 ```

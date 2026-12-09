@@ -132,7 +132,7 @@ export function buildOpenApi(objects: ObjectDef[], baseUrl: string) {
   }
 
   paths["/api/v1/objects"] = { get: { tags: ["Schema"], summary: "List objects and their fields", responses: { 200: json(envelope({ type: "array", items: { type: "object" } })) } } };
-  paths["/api/v1/search"] = { get: { tags: ["Search"], summary: "Search across all objects", parameters: [{ name: "q", in: "query", required: true, schema: { type: "string" } }], responses: { 200: json(envelope({ type: "array", items: { type: "object" } })) } } };
+  paths["/api/v1/search"] = { get: { tags: ["Search"], summary: "Search across all objects. Phone numbers match in any format (+91 98765 43210, 098765-43210, last 6+ digits)", parameters: [{ name: "q", in: "query", required: true, schema: { type: "string" } }], responses: { 200: json(envelope({ type: "array", items: { type: "object" } })) } } };
   for (const [path, ops] of Object.entries(adminPaths(objects, errors))) paths[path] = { ...paths[path], ...ops };
   paths["/api/hooks/{token}"] = {
     post: {
@@ -154,8 +154,33 @@ export function buildOpenApi(objects: ObjectDef[], baseUrl: string) {
         "Everything in the UI is available here. Auth: `Authorization: Bearer crm_...`. Errors: `{ error: { code, message } }`. Outbound webhooks are signed: `X-CRM-Signature` = hex HMAC-SHA256(secret, `${X-CRM-Timestamp}.${body}`). MCP endpoint: `/api/mcp`.",
     },
     servers: [{ url: baseUrl }],
+    webhooks: outboundEvents(),
     security: [{ bearer: [] }],
     components: { securitySchemes: { bearer: { type: "http", scheme: "bearer" } }, schemas },
     paths,
+  };
+}
+
+/** Outbound webhook payloads (OpenAPI 3.1 `webhooks`). Every event uses the same envelope. */
+function outboundEvents(): Record<string, unknown> {
+  const envelope = (type: string, data: Schema): Schema => ({
+    type: "object",
+    properties: { id: { type: "string" }, type: { const: type }, workspaceId: { type: "string" }, occurredAt: { type: "string", format: "date-time" }, data },
+  });
+  const deliver = (summary: string, data: Schema) => (type: string) => ({
+    post: { summary, requestBody: { content: { "application/json": { schema: envelope(type, data) } } }, responses: { 200: { description: "Any 2xx acknowledges the delivery" } } },
+  });
+  return {
+    "record.re_enquired": deliver("An upsert (webhook, import, REST PUT/bulk, MCP) matched an existing lead: enquiry_count went up", {
+      type: "object",
+      properties: {
+        recordId: { type: "string" },
+        source: { type: "string", description: "Write source: webhook, import:csv, api_key, mcp…" },
+        via: { type: "string", description: "utm_source of this enquiry, else the touch source (webhook name, csv import…)" },
+        enquiryCount: { type: "integer" },
+        utm: { type: "object", description: "Attribution sent with this enquiry: utm_source…utm_term, landing_page" },
+        record: { type: "object" },
+      },
+    })("record.re_enquired"),
   };
 }

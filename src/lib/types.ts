@@ -116,7 +116,8 @@ export type ActivityType =
   | "task"
   | "webhook"
   | "imported"
-  | "deleted";
+  | "deleted"
+  | "re_enquiry";
 
 export type Activity = {
   id: string;
@@ -189,6 +190,7 @@ export const EVENT_TYPES = [
   "record.updated",
   "record.deleted",
   "record.stage_changed",
+  "record.re_enquired",
   "activity.created",
   "task.created",
   "task.completed",

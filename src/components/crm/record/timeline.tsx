@@ -10,6 +10,7 @@ import {
   NotebookPen,
   Phone,
   Plus,
+  Repeat,
   Trash2,
   UserRound,
   Users,
@@ -38,6 +39,7 @@ const ICON: Record<ActivityType, React.ComponentType<{ className?: string }>> = 
   webhook: Webhook,
   imported: Download,
   deleted: Trash2,
+  re_enquiry: Repeat,
 };
 
 function Change({ field, from, to }: { field: FieldDef | undefined; from: unknown; to: unknown }) {
@@ -109,6 +111,27 @@ function Summary({ a, object }: { a: Activity; object: ObjectDef }) {
     }
     case "deleted":
       return <span>deleted this record</span>;
+    case "re_enquiry": {
+      const utm = Object.entries((p.utm ?? {}) as Record<string, unknown>).filter(([, v]) => v != null);
+      return (
+        <div>
+          <span>
+            enquired again via <b className="font-medium">{String(p.via ?? sourceLabel(p.source))}</b>
+            {typeof p.enquiryCount === "number" && <span className="text-fg-subtle"> · enquiry #{p.enquiryCount}</span>}
+          </span>
+          {utm.length > 0 && (
+            <ul className="mt-1.5 space-y-1 rounded-lg border border-border bg-bg px-3 py-2 text-[12.5px]">
+              {utm.map(([k, v]) => (
+                <li key={k} className="grid grid-cols-[7rem_1fr] gap-2">
+                  <span className="truncate text-fg-muted">{k.replace(/_/g, " ").replace(/^utm/, "UTM")}</span>
+                  <span className="truncate">{String(v)}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      );
+    }
     default:
       return <span>logged {a.type === "note" ? "a note" : a.type === "call" ? "a call" : `a${/^[aeiou]/.test(a.type) ? "n" : ""} ${a.type}`}</span>;
   }

@@ -6,6 +6,8 @@ import { toast } from "@/components/ui";
 import { ApiError } from "@/lib/api-client";
 import type { CrmRecord, FieldDef, ObjectDef } from "@/lib/types";
 import { cn, errorMessage, formatDateTime } from "@/lib/utils";
+import { useApp } from "../app-context";
+import { captureLocked } from "../capture";
 import { FieldInput, FieldValue, sortedFields } from "../fields";
 
 /** Click-to-edit row. Commits on blur / Enter for single-line inputs, discrete controls commit on change. */
@@ -104,6 +106,7 @@ export function DetailsPanel({
   readOnly?: boolean;
   onSave: (patch: Record<string, unknown>) => Promise<void>;
 }) {
+  const { can } = useApp();
   const fields = sortedFields(object.fields).filter((f) => f.type !== "stage");
   return (
     <div>
@@ -112,7 +115,7 @@ export function DetailsPanel({
           key={`${f.key}:${record.updatedAt}`}
           field={f}
           value={record.data[f.key]}
-          readOnly={readOnly}
+          readOnly={readOnly || captureLocked(f.key, can("records.reassign"))}
           onSave={async (v) => {
             try {
               await onSave({ [f.key]: v });
