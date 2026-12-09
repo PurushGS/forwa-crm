@@ -275,6 +275,9 @@ export const views = pgTable("views", {
   createdAt: createdAt(),
 });
 
+export const API_KEY_KINDS = ["user", "ai_agent", "integration"] as const;
+export type ApiKeyKind = (typeof API_KEY_KINDS)[number];
+
 export const apiKeys = pgTable("api_keys", {
   id: id(),
   workspaceId: workspaceId(),
@@ -282,13 +285,54 @@ export const apiKeys = pgTable("api_keys", {
   prefix: text("prefix").notNull(),
   hash: text("hash").notNull().unique(),
   role: text("role").$type<Role>().notNull().default("admin"),
-  /** user | ai_agent | integration (F5 owns the semantics). */
-  kind: text("kind").notNull().default("user"),
+  /** user | ai_agent | integration. ai_agent keys are labelled "AI · <name>" and have a write budget. */
+  kind: text("kind").$type<ApiKeyKind>().notNull().default("user"),
+  /** Optional team scope: the key sees what a member of this team would (enforced by team visibility). */
+  teamId: uuid("team_id").references(() => teams.id, { onDelete: "set null" }),
+  /** Max record writes per clock hour; null = unlimited. ai_agent keys default to 1,000. */
+  writeBudgetPerHour: integer("write_budget_per_hour"),
   createdBy: uuid("created_by"),
   lastUsedAt: timestamp("last_used_at", { withTimezone: true }),
   revokedAt: timestamp("revoked_at", { withTimezone: true }),
   createdAt: createdAt(),
 });
+
+/** Record writes per API key per clock hour, for the write budget. Row-locked by the upsert, so it holds across instances. */
+export const apiKeyUsage = pgTable(
+  "api_key_usage",
+  {
+    apiKeyId: uuid("api_key_id").notNull().references(() => apiKeys.id, { onDelete: "cascade" }),
+    windowStart: timestamp("window_start", { withTimezone: true }).notNull(),
+    writes: integer("writes").notNull().default(0),
+  },
+  (t) => [primaryKey({ columns: [t.apiKeyId, t.windowStart] })],
+);
+
+export const EXPORT_STATUSES = ["started", "completed", "cancelled", "failed"] as const;
+export type ExportStatus = (typeof EXPORT_STATUSES)[number];
+
+/** Export audit: one row per export, written at start and updated when the stream ends. */
+export const exportLogs = pgTable(
+  "export_logs",
+  {
+    id: id7(),
+    workspaceId: workspaceId(),
+    actorId: uuid("actor_id"),
+    apiKeyId: uuid("api_key_id"),
+    actorLabel: text("actor_label").notNull(),
+    via: text("via").notNull(),
+    objectKey: text("object_key").notNull(),
+    /** { q, filters, viewId, sort } as requested. */
+    query: jsonb("query").$type<Record<string, unknown>>().notNull().default({}),
+    format: text("format").notNull().default("csv"),
+    rowCount: integer("row_count").notNull().default(0),
+    bytes: integer("bytes").notNull().default(0),
+    status: text("status").$type<ExportStatus>().notNull().default("started"),
+    startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),
+    finishedAt: timestamp("finished_at", { withTimezone: true }),
+  },
+  (t) => [index("export_logs_ws_idx").on(t.workspaceId, t.startedAt.desc().nullsFirst())],
+);
 
 /** Inbound webhook endpoints: any system can POST JSON and it becomes a record. */
 export const inboundWebhooks = pgTable("inbound_webhooks", {
