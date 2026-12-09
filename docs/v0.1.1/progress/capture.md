@@ -1,6 +1,6 @@
 # capture: F12 UTM first/last touch, F13 re-enquiry, F14 phone search
 
-Branch: feat/capture · Worktree: ../crm-capture · Port: 3305 · Updated: 2026-12-10 00:20
+Branch: feat/capture · Worktree: ../crm-capture · Port: 3305 · Updated: 2026-12-10 00:50
 
 ## Done
 - Migration `drizzle/0009_capture.sql`: `records.search_digits` + `records_search_digits_trgm` (GIN trigram, partial `where search_digits is not null`). Commit dba3937.
@@ -8,15 +8,18 @@ Branch: feat/capture · Worktree: ../crm-capture · Port: 3305 · Updated: 2026-
 - `src/server/modules/capture/attribution.ts` (field keys + alias normalizer), `record-hooks.ts` (hook `capture.attribution`), `setup.ts` (lead system fields + `capture.backfill_search_digits` upgrade step).
 - F14: `buildSearchDigits` (values.ts), written next to `search_text` in service.ts/bulk.ts; `phoneSearchDigits` + `searchCondition` in filters.ts.
 - `re_enquiry` activity type, `record.re_enquired` event type (schema.ts).
-- tests/capture.test.ts (22 tests).
+- tests/capture.test.ts (24 tests). Commits 0ffa2b1, and the fix for leftover outbound deliveries.
+- UI (commit af02055): `src/components/crm/capture.tsx` (ReEnquiryBadge, captureLocked), badge in `records/data-table.tsx` rows and `record/record-page.tsx` header, `re_enquiry` timeline entry (`record/timeline.tsx`), read-only counters / first_* in `record/details-panel.tsx`, import auto-map aliases in `imports/mapping.ts`, `src/lib/types.ts`.
+- OpenAPI: top-level `webhooks["record.re_enquired"]`, phone note on `/search`. CONTRACT.md "v0.1.1 additions (capture)" documents the mapping.
+- Bench `scripts/qa/capture-bench.ts`: 10k import 2.6–3.1 s (3.3–3.9k rows/s); 10k re-import (10k re-enquiries) 2.8–3.0 s (3.4–3.6k rows/s); 10k re_enquiry activities, 50 notifications (5 owners × 10 batches).
+- Curl smoke on 3305 passed (PUT aliases, webhook single + array re-enquiry, PATCH no-count, agent notifications, 5 phone formats, list q, openapi webhooks).
 
 ## In progress
-- UI badge + timeline rendering, client types, OpenAPI/event docs.
+- Nothing.
 
 ## Next
-1. UI: "Re-enquired ×N" badge on list rows and record header; render `re_enquiry` in timeline; add `re_enquiry` / `record.re_enquired` to `src/lib/types.ts`.
-2. Import auto-map aliases (UI `imports/mapping.ts`) for utm_medium/content/term/landing_page.
-3. Benchmark 10k import + 10k re-import; curl smoke on 3305; gates.
+1. (Optional) Server-side import auto-mapping (`imports/service.ts resolveMapping`) has no utm_medium/content/term/landing_page aliases; the UI wizard does. API imports without a mapping must map those headers to last_* explicitly.
+2. (Optional) MCP tool descriptions could mention re-enquiry semantics on `upsert_record` / `bulk_upsert`.
 
 ## Decisions
 - **Core touched (minimal):** `hooks.ts` gained an optional sync `mapInput(obj, input)` phase. Aliases such as `utmSource` / `utm: {source}` are stripped (webhook/import) or rejected (REST) by `normalizeData` before any hook could see them, so a raw-input phase was the only way to accept them "in the hook" without changing every caller. `service.ts` / `bulk.ts` write `search_digits` next to `search_text` (4 lines).
@@ -33,4 +36,4 @@ Branch: feat/capture · Worktree: ../crm-capture · Port: 3305 · Updated: 2026-
 - `pnpm typecheck` needs `npx next typegen` once in a fresh worktree (LayoutProps).
 
 ## Verify
-pnpm typecheck && pnpm lint && pnpm test && pnpm build   # last result: capture tests green (22); full gates pending
+pnpm typecheck && pnpm lint && pnpm test && pnpm build   # last result: green, 18 files / 157 tests
