@@ -108,7 +108,7 @@ For each branch:
 | A access | `feat/access` · `../crm-access` | **Done**, all gates green (154 tests). Ready to merge. |
 | B governance | `feat/governance` · `../crm-governance` | **Done**, all gates green (141 tests). Ready to merge. |
 | C routing | `feat/routing` · `../crm-routing` | Paused mid-build → WIP commit; see `docs/v0.1.1/progress/routing.md` in that worktree. |
-| D sales-flow | `feat/sales-flow` · `../crm-sales-flow` | Paused mid-build → WIP commit; see `docs/v0.1.1/progress/sales-flow.md` there. |
+| D sales-flow | `feat/sales-flow` · `../crm-sales-flow` | **Done**, all gates green (149 tests); no migration (metadata fields + hooks + upgrade step). Ready to merge. After merge: switch the "Untouched" chip to C's `first_touch_at`. |
 | E capture | `feat/capture` · `../crm-capture` | **Done**, all gates green (157 tests); finished before the pause. Nothing lost in the stash incident (backup `23a084b`). Ready to merge. |
 
 **To resume (any LLM):** finish C, D, E from their progress files (each in its own worktree, own DBs `forwa_crm_<slug>`, ports 3303–3305; never `git stash`). Then merge into `main` in order A → B → C → D → E, renumbering migrations, and run the gates + Codex e2e (`docs/qa/`). Integration follow-ups: set `teamId: key.teamId` in `resolveActor` (B↔A), switch audit endpoints to `audit.read` and large-export recipients to `usersWithPermission` (B↔A), and port any `buildWhere`/`records.read_all` callers in C/D/E to A's `recordAccess`/`scopeOf`.
