@@ -52,9 +52,9 @@ for db in "$dev_db" "$test_db"; do
 done
 
 # Copy every other value from the main checkout; swap DATABASE_URL (and APP_URL when a port is given).
-rewrite() { # <source> <dest> <db>
+rewrite() { # <source> <dest> <db> [port]
   local app_url=""
-  [[ "$arg2" =~ ^[0-9]+$ ]] && app_url="http://localhost:$arg2"
+  [[ "${4:-}" =~ ^[0-9]+$ ]] && app_url="http://localhost:$4"
   {
     echo "# Written by scripts/worktree-setup.sh $slug. Points this worktree at its own database."
     grep -vE '^(DATABASE_URL|APP_URL)=' "$1" | grep -v 'scripts/worktree-setup.sh' || true
@@ -63,7 +63,7 @@ rewrite() { # <source> <dest> <db>
   } >"$2"
   echo "wrote $2"
 }
-rewrite "$main/.env.local" .env.local "$dev_db"
+rewrite "$main/.env.local" .env.local "$dev_db" "$arg2"
 rewrite "$main/.env.test" .env.test.local "$test_db"
 
 unset DATABASE_URL ENV_FILE
@@ -74,4 +74,4 @@ pnpm db:seed
 
 echo
 echo "worktree '$slug' ready: dev db $dev_db, test db $test_db"
-[[ "$arg2" =~ ^[0-9]+$ ]] && echo "dev server: pnpm dev -p $arg2"
+if [[ "$arg2" =~ ^[0-9]+$ ]]; then echo "dev server: pnpm dev -p $arg2"; fi
