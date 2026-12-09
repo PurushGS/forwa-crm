@@ -64,7 +64,9 @@ export type ObjectDef = {
   fields: FieldDef[];
 };
 
-export type User = { id: string; name: string; email: string; role: Role; active?: boolean };
+export type User = { id: string; name: string; email: string; role: Role; active?: boolean; teamId?: string | null; available?: boolean };
+export type Team = { id: string; name: string; leadUserId: string | null; memberIds: string[]; createdAt: string };
+export type Notification = { id: string; type: string; title: string; body: string | null; recordId: string | null; readAt: string | null; createdAt: string };
 
 export type Me = {
   user: User;

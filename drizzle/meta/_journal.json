@@ -29,6 +29,13 @@
       "when": 1796819813516,
       "tag": "0003_scale_indexes",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796821391393,
+      "tag": "0004_shared_foundation",
+      "breakpoints": true
     }
   ]
 }

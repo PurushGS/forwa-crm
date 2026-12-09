@@ -1,7 +1,9 @@
 import { z } from "zod";
 import { apiKeyInputSchema } from "../modules/apikeys/service";
+import { markReadSchema } from "../modules/notifications/service";
 import { fieldInputSchema, fieldPatchSchema, objectInputSchema, type ObjectDef } from "../modules/metadata/service";
 import { taskInputSchema, taskPatchSchema } from "../modules/tasks/service";
+import { teamInputSchema, teamPatchSchema } from "../modules/teams/service";
 import { userInputSchema } from "../modules/users/service";
 import { viewInputSchema, viewPatchSchema } from "../modules/views/service";
 import { inboundInputSchema, inboundPatchSchema } from "../modules/webhooks/inbound";
@@ -18,6 +20,17 @@ const OPS: Record<string, Partial<Record<Method, Op>>> = {
     get: { tag: "Workspace", summary: "List users" },
     post: { tag: "Workspace", summary: "Create a user (admin)", body: userInputSchema, status: 201 },
   },
+  "/api/v1/teams": {
+    get: { tag: "Workspace", summary: "List teams with member ids" },
+    post: { tag: "Workspace", summary: "Create a team (admin); memberIds moves those users into it", body: teamInputSchema, status: 201 },
+  },
+  "/api/v1/teams/{id}": {
+    get: { tag: "Workspace", summary: "Get a team" },
+    patch: { tag: "Workspace", summary: "Update a team (admin); memberIds replaces the membership", body: teamPatchSchema },
+    delete: { tag: "Workspace", summary: "Delete a team (admin); members become team-less", status: 204 },
+  },
+  "/api/v1/notifications": { get: { tag: "Notifications", summary: "My notifications, newest first; meta.unread is the unread count", query: ["unread", "limit"] } },
+  "/api/v1/notifications/read": { post: { tag: "Notifications", summary: "Mark notifications read: {ids} or {all: true}", body: markReadSchema } },
   "/api/v1/objects": { post: { tag: "Schema", summary: "Create an object (admin)", body: objectInputSchema, status: 201 } },
   "/api/v1/objects/{object}/fields": { post: { tag: "Schema", summary: "Add a field (admin)", body: fieldInputSchema, status: 201 } },
   "/api/v1/objects/{object}/fields/{fieldKey}": {

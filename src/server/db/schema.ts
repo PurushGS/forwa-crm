@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import {
+  type AnyPgColumn,
   boolean,
   index,
   integer,
@@ -39,9 +40,52 @@ export const users = pgTable(
     role: text("role").$type<Role>().notNull().default("agent"),
     passwordHash: text("password_hash"),
     active: boolean("active").notNull().default(true),
+    teamId: uuid("team_id").references((): AnyPgColumn => teams.id, { onDelete: "set null" }),
+    /** Check-in/out for auto-assignment: unavailable users get no new records. */
+    available: boolean("available").notNull().default(true),
+    availableChangedAt: timestamp("available_changed_at", { withTimezone: true }),
     createdAt: createdAt(),
   },
-  (t) => [uniqueIndex("users_email_uq").on(t.email)],
+  (t) => [uniqueIndex("users_email_uq").on(t.email), index("users_team_idx").on(t.teamId)],
+);
+
+export const teams = pgTable(
+  "teams",
+  {
+    id: id(),
+    workspaceId: workspaceId(),
+    name: text("name").notNull(),
+    leadUserId: uuid("lead_user_id").references((): AnyPgColumn => users.id, { onDelete: "set null" }),
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex("teams_ws_name_uq").on(t.workspaceId, t.name)],
+);
+
+/** Round-robin cursor per team. Row-locked (`for update`) inside the record write transaction. */
+export const assignmentState = pgTable("assignment_state", {
+  teamId: uuid("team_id").primaryKey().references(() => teams.id, { onDelete: "cascade" }),
+  lastUserId: uuid("last_user_id").references(() => users.id, { onDelete: "set null" }),
+  updatedAt: updatedAt(),
+});
+
+/** In-app notifications (bell). Written by modules via notifications/service notify(). */
+export const notifications = pgTable(
+  "notifications",
+  {
+    id: id7(),
+    workspaceId: workspaceId(),
+    userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    type: text("type").notNull(),
+    title: text("title").notNull(),
+    body: text("body"),
+    recordId: uuid("record_id").references(() => records.id, { onDelete: "cascade" }),
+    readAt: timestamp("read_at", { withTimezone: true }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index("notifications_user_idx").on(t.userId, t.createdAt.desc().nullsFirst()),
+    index("notifications_unread_idx").on(t.userId, t.createdAt.desc().nullsFirst()).where(sql`read_at is null`),
+  ],
 );
 
 /** An object is a record type (Lead, Opportunity, Payment...). Admins can create new ones at runtime. */
@@ -238,6 +282,8 @@ export const apiKeys = pgTable("api_keys", {
   prefix: text("prefix").notNull(),
   hash: text("hash").notNull().unique(),
   role: text("role").$type<Role>().notNull().default("admin"),
+  /** user | ai_agent | integration (F5 owns the semantics). */
+  kind: text("kind").notNull().default("user"),
   createdBy: uuid("created_by"),
   lastUsedAt: timestamp("last_used_at", { withTimezone: true }),
   revokedAt: timestamp("revoked_at", { withTimezone: true }),

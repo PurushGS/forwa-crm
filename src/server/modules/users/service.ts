@@ -7,7 +7,7 @@ import { ROLES, users, workspaces } from "../../db/schema";
 import { hashPassword, verifyPassword } from "../../lib/crypto";
 import { AppError, notFound } from "../../lib/errors";
 
-const publicUser = (u: typeof users.$inferSelect) => ({ id: u.id, name: u.name, email: u.email, role: u.role, active: u.active });
+const publicUser = (u: typeof users.$inferSelect) => ({ id: u.id, name: u.name, email: u.email, role: u.role, active: u.active, teamId: u.teamId, available: u.available });
 export type PublicUser = ReturnType<typeof publicUser>;
 
 export async function listUsers(actor: Actor): Promise<PublicUser[]> {
