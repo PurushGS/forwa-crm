@@ -1,0 +1,46 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (tests/e2e/vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /Users/purush/Downloads/forwa/crm
+
+ ❯ tests/e2e/integrations.e2e.ts (6 tests | 1 failed | 5 skipped) 439ms
+   × editing inbound hook name preserves its field mapping and defaults 430ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/e2e/integrations.e2e.ts > editing inbound hook name preserves its field mapping and defaults
+AssertionError: expected { enabled: true, mapping: {}, …(1) } to deeply equal { mapping: { name: 'title' }, …(2) }
+
+- Expected
++ Received
+
+  {
+-   "defaults": {
+-     "city": "Pune",
+-   },
+-   "enabled": false,
+-   "mapping": {
+-     "name": "title",
+-   },
++   "defaults": {},
++   "enabled": true,
++   "mapping": {},
+  }
+
+ ❯ tests/e2e/integrations.e2e.ts:137:89
+    135|     const renamed=await data('/webhooks/inbound/'+hook.id,'PATCH',{nam…
+    136|     // Compare configuration only. The full response includes the secr…
+    137|     expect({enabled:renamed.enabled,mapping:renamed.mapping,defaults:r…
+       |                                                                                         ^
+    138|   }finally{await remove('/webhooks/inbound/'+hook.id)}
+    139| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 skipped (6)
+   Start at  17:53:49
+   Duration  2.02s (tests 55%, import 26%, transform 19%, worker 1%)
+

@@ -1,0 +1,56 @@
+{
+  "run": "05caeff2-f800-4c80-bbc5-b71b06b8f981",
+  "results": [
+    {
+      "name": "list",
+      "connections": 50,
+      "durationSeconds": 20.02,
+      "requests": 6975,
+      "requestsPerSecond": 348.75,
+      "p50Ms": 134.987916,
+      "p95Ms": 212.240542,
+      "p99Ms": 274.164541,
+      "maxMs": 432.467167,
+      "statuses": {
+        "200": 6975
+      },
+      "non2xx": 0,
+      "errors": 0,
+      "timeouts": 0
+    },
+    {
+      "name": "search",
+      "connections": 50,
+      "durationSeconds": 20.05,
+      "requests": 728,
+      "requestsPerSecond": 36.4,
+      "p50Ms": 1228.28725,
+      "p95Ms": 1850.844708,
+      "p99Ms": 1937.359541,
+      "maxMs": 2112.170375,
+      "statuses": {
+        "200": 728
+      },
+      "non2xx": 0,
+      "errors": 0,
+      "timeouts": 0
+    },
+    {
+      "name": "create",
+      "connections": 50,
+      "durationSeconds": 20.03,
+      "requests": 14088,
+      "requestsPerSecond": 704.4,
+      "p50Ms": 63.110625,
+      "p95Ms": 99.915291,
+      "p99Ms": 177.157125,
+      "maxMs": 836.913583,
+      "statuses": {
+        "201": 14088
+      },
+      "non2xx": 0,
+      "errors": 0,
+      "timeouts": 0
+    }
+  ]
+}

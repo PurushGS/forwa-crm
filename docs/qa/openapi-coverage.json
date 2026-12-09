@@ -1,0 +1,7 @@
+{
+  "missing": [],
+  "extra": [],
+  "outsideV1": [
+    "/api/hooks/{token}"
+  ]
+}

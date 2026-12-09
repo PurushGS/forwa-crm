@@ -1,0 +1,846 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (tests/e2e/vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /Users/purush/Downloads/forwa/crm
+
+ ❯ tests/e2e/integrations.e2e.ts (6 tests | 2 failed) 34011ms
+   × renaming a disabled subscription preserves scope and enabled state 18ms
+   × editing inbound hook name preserves its field mapping and defaults 14ms
+ ❯ tests/e2e/csv.e2e.ts (4 tests | 1 failed) 32152ms
+   × reports malformed CSV while importing the valid preceding row 33ms
+ ❯ tests/e2e/core.e2e.ts (26 tests | 6 failed) 1006ms
+   × rejects invalid number 16ms
+   × rejects invalid currency 12ms
+   × deduplicates five phone formats, trims email, rejects split identity 44ms
+   × 405 carries the standard JSON error envelope 2ms
+   × renaming a field preserves validation, uniqueness and choices 11ms
+   × renaming a private saved view preserves its filter and visibility 12ms
+ ❯ tests/e2e/query.e2e.ts (14 tests | 5 failed) 809ms
+   × checks every filter operation on createdAt 40ms
+   × checks every filter operation on updatedAt 34ms
+   × invalid typed filter ownerId gets a client error 11ms
+   × invalid typed filter createdAt gets a client error 5ms
+   × invalid typed filter updatedAt gets a client error 5ms
+ ❯ tests/e2e/protocol.e2e.ts (4 tests | 1 failed) 375ms
+   × OpenAPI covers v1 routes and methods for each live object 26ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 15 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/e2e/core.e2e.ts > rejects invalid number
+ FAIL  tests/e2e/core.e2e.ts > rejects invalid currency
+AssertionError: expected 201 to be 422 // Object.is equality
+
+- Expected
++ Received
+
+- 422
++ 201
+
+ ❯ json tests/e2e/helpers.ts:19:34
+     17| export async function json(response: Response, status=200) {
+     18|   const reason=response.status!==status && response.status>=400 ? (awa…
+     19|   expect(response.status,reason).toBe(status)
+       |                                  ^
+     20|   expect(response.headers.get('content-type')).toContain('application/…
+     21|   const out = await response.json()
+ ❯ tests/e2e/core.e2e.ts:102:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/35]⎯
+
+ FAIL  tests/e2e/core.e2e.ts > deduplicates five phone formats, trims email, rejects split identity
+AssertionError: {"error":{"code":"validation_failed","message":"phone must be a valid phone number","details":{"fields":{"phone":"must be a valid phone number"}}}}: expected 422 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 422
+
+ ❯ json tests/e2e/helpers.ts:19:34
+     17| export async function json(response: Response, status=200) {
+     18|   const reason=response.status!==status && response.status>=400 ? (awa…
+     19|   expect(response.status,reason).toBe(status)
+       |                                  ^
+     20|   expect(response.headers.get('content-type')).toContain('application/…
+     21|   const out = await response.json()
+ ❯ data tests/e2e/helpers.ts:26:11
+ ❯ tests/e2e/core.e2e.ts:119:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/35]⎯
+
+ FAIL  tests/e2e/core.e2e.ts > 405 carries the standard JSON error envelope
+AssertionError: the given combination of arguments (null and string) is invalid for this assertion. You can use an array, a map, an object, a set, a string, or a weakset instead of a string
+ ❯ json tests/e2e/helpers.ts:20:48
+     18|   const reason=response.status!==status && response.status>=400 ? (awa…
+     19|   expect(response.status,reason).toBe(status)
+     20|   expect(response.headers.get('content-type')).toContain('application/…
+       |                                                ^
+     21|   const out = await response.json()
+     22|   if (status >= 400) expect(out.error).toMatchObject({code:expect.stri…
+ ❯ tests/e2e/core.e2e.ts:160:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/35]⎯
+
+ FAIL  tests/e2e/core.e2e.ts > renaming a field preserves validation, uniqueness and choices
+AssertionError: expected { …(10) } to match object { key: 'choice', type: 'select', …(5) }
+(3 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "config": {
+-     "options": [
+-       {
+-         "label": "Blue",
+-         "value": "blue",
+-       },
+-     ],
+-   },
+-   "isUnique": true,
++   "config": {},
++   "isUnique": false,
+    "key": "choice",
+    "label": "Colour",
+-   "required": true,
+-   "showInTable": false,
++   "required": false,
++   "showInTable": true,
+    "type": "select",
+  }
+
+ ❯ tests/e2e/core.e2e.ts:167:19
+    165|   const path=await object([field])
+    166|   const renamed=await data(path+'/fields/choice','PATCH',{label:'Colou…
+    167|   expect(renamed).toMatchObject({...field,label:'Colour'})
+       |                   ^
+    168| })
+    169| it('renaming a private saved view preserves its filter and visibility'…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/35]⎯
+
+ FAIL  tests/e2e/core.e2e.ts > renaming a private saved view preserves its filter and visibility
+AssertionError: expected { …(10) } to match object { …(3) }
+(7 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "filters": [
+-     {
+-       "field": "name",
+-       "op": "eq",
+-       "value": "qa_mxg3rudo_ed1de57c",
+-     },
+-   ],
++   "filters": [],
+    "id": "9fee7f1d-4bd8-4769-9a64-9f949adf29a6",
+-   "shared": false,
++   "shared": true,
+  }
+
+ ❯ tests/e2e/core.e2e.ts:174:21
+    172|   try{
+    173|     const renamed=await data('/views/'+view.id,'PATCH',{name:'Renamed …
+    174|     expect(renamed).toMatchObject({id:view.id,filters,shared:false})
+       |                     ^
+    175|   }finally{await remove('/views/'+view.id)}
+    176| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/35]⎯
+
+ FAIL  tests/e2e/csv.e2e.ts > reports malformed CSV while importing the valid preceding row
+AssertionError: expected { …(13) } to match object { created: 1, failed: 1, …(1) }
+(10 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "created": 1,
+-   "errors": [
+-     {
+-       "row": 3,
+-     },
+-   ],
+-   "failed": 1,
++   "created": 2,
++   "errors": [],
++   "failed": 0,
+  }
+
+ ❯ tests/e2e/csv.e2e.ts:56:20
+     54|   const res=await request(path+'/import','POST','name\ngood\n"untermin…
+     55|   const job=(await json(res,201)).data
+     56|   expect.soft(job).toMatchObject({created:1,failed:1,errors:[{row:3}]})
+       |                    ^
+     57|   expect(await data(path+'/records')).toEqual([expect.objectContaining…
+     58| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/35]⎯
+
+ FAIL  tests/e2e/csv.e2e.ts > reports malformed CSV while importing the valid preceding row
+AssertionError: expected [ { …(8) }, { …(8) } ] to deeply equal [ ObjectContaining{…} ]
+
+- Expected
++ Received
+
+@@ -1,12 +1,27 @@
+  [
+    {
+      "createdAt": "2026-12-09T12:27:02.767Z",
+      "data": {
++       "name": "unterminated",
++     },
++     "id": "01a25ac5-80ef-799b-8fbd-3d0d5105e36b",
++     "objectKey": "qa_mxg3rtgg_0873a0b8",
++     "owner": {
++       "id": "2510a255-2221-4156-9ed4-75eda0d353a2",
++       "name": "Asha Admin",
++     },
++     "ownerId": "2510a255-2221-4156-9ed4-75eda0d353a2",
++     "source": "import:csv",
++     "updatedAt": "2026-12-09T12:27:02.767Z",
++   },
++   {
++     "createdAt": "2026-12-09T12:27:02.767Z",
++     "data": {
+        "name": "good",
+      },
+-     "id": "01a25ac5-80ef-799b-8fbd-3d0d5105e36b",
++     "id": "01a25ac5-80ef-769b-92d3-9ad0c7ccdf8b",
+      "objectKey": "qa_mxg3rtgg_0873a0b8",
+      "owner": {
+        "id": "2510a255-2221-4156-9ed4-75eda0d353a2",
+        "name": "Asha Admin",
+      },
+
+ ❯ tests/e2e/csv.e2e.ts:57:39
+     55|   const job=(await json(res,201)).data
+     56|   expect.soft(job).toMatchObject({created:1,failed:1,errors:[{row:3}]})
+     57|   expect(await data(path+'/records')).toEqual([expect.objectContaining…
+       |                                       ^
+     58| })
+     59| it('rejects an invalid Google Sheet URL with a validation error',async…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/35]⎯
+
+ FAIL  tests/e2e/integrations.e2e.ts > renaming a disabled subscription preserves scope and enabled state
+AssertionError: expected { …(7) } to match object { enabled: false, …(3) }
+(3 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "enabled": false,
+-   "events": [
+-     "record.created",
+-   ],
++   "enabled": true,
++   "events": [],
+    "name": "Renamed",
+-   "objectKeys": [
+-     "lead",
+-   ],
++   "objectKeys": [],
+  }
+
+ ❯ tests/e2e/integrations.e2e.ts:128:21
+    126|   try{
+    127|     const changed=await data('/webhooks/outbound/'+hook.id,'PATCH',{na…
+    128|     expect(changed).toMatchObject({...fixture,name:'Renamed'})
+       |                     ^
+    129|   }finally{await remove('/webhooks/outbound/'+hook.id)}
+    130| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/35]⎯
+
+ FAIL  tests/e2e/integrations.e2e.ts > editing inbound hook name preserves its field mapping and defaults
+AssertionError: expected { enabled: true, mapping: {}, …(1) } to deeply equal { mapping: { name: 'title' }, …(2) }
+
+- Expected
++ Received
+
+  {
+-   "defaults": {
+-     "city": "Pune",
+-   },
+-   "enabled": false,
+-   "mapping": {
+-     "name": "title",
+-   },
++   "defaults": {},
++   "enabled": true,
++   "mapping": {},
+  }
+
+ ❯ tests/e2e/integrations.e2e.ts:137:89
+    135|     const renamed=await data('/webhooks/inbound/'+hook.id,'PATCH',{nam…
+    136|     // Compare configuration only. The full response includes the secr…
+    137|     expect({enabled:renamed.enabled,mapping:renamed.mapping,defaults:r…
+       |                                                                                         ^
+    138|   }finally{await remove('/webhooks/inbound/'+hook.id)}
+    139| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/35]⎯
+
+ FAIL  tests/e2e/protocol.e2e.ts > OpenAPI covers v1 routes and methods for each live object
+AssertionError: expected { missing: [ …(30) ], extra: [] } to deeply equal { missing: [], extra: [] }
+
+- Expected
++ Received
+
+  {
+    "extra": [],
+-   "missing": [],
++   "missing": [
++     "DELETE /api/v1/api-keys/{id}",
++     "DELETE /api/v1/objects/{object}/fields/{fieldKey}",
++     "DELETE /api/v1/views/{id}",
++     "DELETE /api/v1/webhooks/inbound/{id}",
++     "DELETE /api/v1/webhooks/outbound/{id}",
++     "GET /api/v1/api-keys",
++     "GET /api/v1/imports",
++     "GET /api/v1/imports/{id}",
++     "GET /api/v1/me",
++     "GET /api/v1/objects/{object}/views",
++     "GET /api/v1/openapi.json",
++     "GET /api/v1/tasks",
++     "GET /api/v1/users",
++     "GET /api/v1/webhooks/inbound",
++     "GET /api/v1/webhooks/inbound/{id}/events",
++     "GET /api/v1/webhooks/outbound",
++     "GET /api/v1/webhooks/outbound/{id}/deliveries",
++     "PATCH /api/v1/objects/{object}/fields/{fieldKey}",
++     "PATCH /api/v1/tasks/{id}",
++     "PATCH /api/v1/views/{id}",
++     "PATCH /api/v1/webhooks/inbound/{id}",
++     "PATCH /api/v1/webhooks/outbound/{id}",
++     "POST /api/v1/api-keys",
++     "POST /api/v1/objects",
++     "POST /api/v1/objects/{object}/fields",
++     "POST /api/v1/objects/{object}/views",
++     "POST /api/v1/tasks",
++     "POST /api/v1/users",
++     "POST /api/v1/webhooks/inbound",
++     "POST /api/v1/webhooks/outbound",
++   ],
+  }
+
+ ❯ tests/e2e/protocol.e2e.ts:85:55
+     83|   const result={missing:group(missing),extra:group(extra),outsideV1:Ob…
+     84|   writeFileSync('docs/qa/openapi-coverage.json',JSON.stringify(result,…
+     85|   expect({missing:result.missing,extra:result.extra}).toEqual({missing…
+       |                                                       ^
+     86| })
+     87| it('literal markup survives JSON and is escaped in record HTML',async(…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/35]⎯
+
+ FAIL  tests/e2e/query.e2e.ts > checks every filter operation on createdAt
+AssertionError: createdAt eq: expected [] to deeply equal [ Array(1) ]
+
+- Expected
++ Received
+
+- [
+-   "01a25ac5-8639-7dff-8b94-e0d947d3b7c9",
+- ]
++ []
+
+ ❯ tests/e2e/query.e2e.ts:37:66
+     35|       }
+     36|     }).map(r=>r.id).sort()
+     37|     expect.soft(out.data.map((r:Row)=>r.id).sort(),field+' '+op).toEqu…
+       |                                                                  ^
+     38|     expect.soft(out.meta.total,field+' '+op).toBe(expected.length)
+     39|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/35]⎯
+
+ FAIL  tests/e2e/query.e2e.ts > checks every filter operation on createdAt
+AssertionError: createdAt eq: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ tests/e2e/query.e2e.ts:38:46
+     36|     }).map(r=>r.id).sort()
+     37|     expect.soft(out.data.map((r:Row)=>r.id).sort(),field+' '+op).toEqu…
+     38|     expect.soft(out.meta.total,field+' '+op).toBe(expected.length)
+       |                                              ^
+     39|   }
+     40| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/35]⎯
+
+ FAIL  tests/e2e/query.e2e.ts > checks every filter operation on createdAt
+AssertionError: createdAt neq: expected [ …(3) ] to deeply equal [ …(2) ]
+
+- Expected
++ Received
+
+  [
+    "01a25ac5-8632-7c01-956b-e24011b5d910",
++   "01a25ac5-8639-7dff-8b94-e0d947d3b7c9",
+    "01a25ac5-8642-7a20-991b-7059651332a4",
+  ]
+
+ ❯ tests/e2e/query.e2e.ts:37:66
+     35|       }
+     36|     }).map(r=>r.id).sort()
+     37|     expect.soft(out.data.map((r:Row)=>r.id).sort(),field+' '+op).toEqu…
+       |                                                                  ^
+     38|     expect.soft(out.meta.total,field+' '+op).toBe(expected.length)
+     39|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/35]⎯
+
+ FAIL  tests/e2e/query.e2e.ts > checks every filter operation on createdAt
+AssertionError: createdAt neq: expected 3 to be 2 // Object.is equality
+
+- Expected
++ Received
+
+- 2
++ 3
+
+ ❯ tests/e2e/query.e2e.ts:38:46
+     36|     }).map(r=>r.id).sort()
+     37|     expect.soft(out.data.map((r:Row)=>r.id).sort(),field+' '+op).toEqu…
+     38|     expect.soft(out.meta.total,field+' '+op).toBe(expected.length)
+       |                                              ^
+     39|   }
+     40| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/35]⎯
+
+ FAIL  tests/e2e/query.e2e.ts > checks every filter operation on createdAt
+AssertionError: createdAt in: expected [] to deeply equal [ Array(1) ]
+
+- Expected
++ Received
+
+- [
+-   "01a25ac5-8639-7dff-8b94-e0d947d3b7c9",
+- ]
++ []
+
+ ❯ tests/e2e/query.e2e.ts:37:66
+     35|       }
+     36|     }).map(r=>r.id).sort()
+     37|     expect.soft(out.data.map((r:Row)=>r.id).sort(),field+' '+op).toEqu…
+       |                                                                  ^
+     38|     expect.soft(out.meta.total,field+' '+op).toBe(expected.length)
+     39|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/35]⎯
+
+ FAIL  tests/e2e/query.e2e.ts > checks every filter operation on createdAt
+AssertionError: createdAt in: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ tests/e2e/query.e2e.ts:38:46
+     36|     }).map(r=>r.id).sort()
+     37|     expect.soft(out.data.map((r:Row)=>r.id).sort(),field+' '+op).toEqu…
+     38|     expect.soft(out.meta.total,field+' '+op).toBe(expected.length)
+       |                                              ^
+     39|   }
+     40| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/35]⎯
+
+ FAIL  tests/e2e/query.e2e.ts > checks every filter operation on createdAt
+AssertionError: createdAt nin: expected [ …(3) ] to deeply equal [ …(2) ]
+
+- Expected
++ Received
+
+  [
+    "01a25ac5-8632-7c01-956b-e24011b5d910",
++   "01a25ac5-8639-7dff-8b94-e0d947d3b7c9",
+    "01a25ac5-8642-7a20-991b-7059651332a4",
+  ]
+
+ ❯ tests/e2e/query.e2e.ts:37:66
+     35|       }
+     36|     }).map(r=>r.id).sort()
+     37|     expect.soft(out.data.map((r:Row)=>r.id).sort(),field+' '+op).toEqu…
+       |                                                                  ^
+     38|     expect.soft(out.meta.total,field+' '+op).toBe(expected.length)
+     39|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/35]⎯
+
+ FAIL  tests/e2e/query.e2e.ts > checks every filter operation on createdAt
+AssertionError: createdAt nin: expected 3 to be 2 // Object.is equality
+
+- Expected
++ Received
+
+- 2
++ 3
+
+ ❯ tests/e2e/query.e2e.ts:38:46
+     36|     }).map(r=>r.id).sort()
+     37|     expect.soft(out.data.map((r:Row)=>r.id).sort(),field+' '+op).toEqu…
+     38|     expect.soft(out.meta.total,field+' '+op).toBe(expected.length)
+       |                                              ^
+     39|   }
+     40| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/35]⎯
+
+ FAIL  tests/e2e/query.e2e.ts > checks every filter operation on createdAt
+AssertionError: createdAt gt: expected [ …(2) ] to deeply equal [ Array(1) ]
+
+- Expected
++ Received
+
+  [
++   "01a25ac5-8639-7dff-8b94-e0d947d3b7c9",
+    "01a25ac5-8642-7a20-991b-7059651332a4",
+  ]
+
+ ❯ tests/e2e/query.e2e.ts:37:66
+     35|       }
+     36|     }).map(r=>r.id).sort()
+     37|     expect.soft(out.data.map((r:Row)=>r.id).sort(),field+' '+op).toEqu…
+       |                                                                  ^
+     38|     expect.soft(out.meta.total,field+' '+op).toBe(expected.length)
+     39|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/35]⎯
+
+ FAIL  tests/e2e/query.e2e.ts > checks every filter operation on createdAt
+AssertionError: createdAt gt: expected 2 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 2
+
+ ❯ tests/e2e/query.e2e.ts:38:46
+     36|     }).map(r=>r.id).sort()
+     37|     expect.soft(out.data.map((r:Row)=>r.id).sort(),field+' '+op).toEqu…
+     38|     expect.soft(out.meta.total,field+' '+op).toBe(expected.length)
+       |                                              ^
+     39|   }
+     40| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/35]⎯
+
+ FAIL  tests/e2e/query.e2e.ts > checks every filter operation on createdAt
+AssertionError: createdAt lte: expected [ Array(1) ] to deeply equal [ …(2) ]
+
+- Expected
++ Received
+
+  [
+    "01a25ac5-8632-7c01-956b-e24011b5d910",
+-   "01a25ac5-8639-7dff-8b94-e0d947d3b7c9",
+  ]
+
+ ❯ tests/e2e/query.e2e.ts:37:66
+     35|       }
+     36|     }).map(r=>r.id).sort()
+     37|     expect.soft(out.data.map((r:Row)=>r.id).sort(),field+' '+op).toEqu…
+       |                                                                  ^
+     38|     expect.soft(out.meta.total,field+' '+op).toBe(expected.length)
+     39|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/35]⎯
+
+ FAIL  tests/e2e/query.e2e.ts > checks every filter operation on createdAt
+AssertionError: createdAt lte: expected 1 to be 2 // Object.is equality
+
+- Expected
++ Received
+
+- 2
++ 1
+
+ ❯ tests/e2e/query.e2e.ts:38:46
+     36|     }).map(r=>r.id).sort()
+     37|     expect.soft(out.data.map((r:Row)=>r.id).sort(),field+' '+op).toEqu…
+     38|     expect.soft(out.meta.total,field+' '+op).toBe(expected.length)
+       |                                              ^
+     39|   }
+     40| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22/35]⎯
+
+ FAIL  tests/e2e/query.e2e.ts > checks every filter operation on updatedAt
+AssertionError: updatedAt eq: expected [] to deeply equal [ Array(1) ]
+
+- Expected
++ Received
+
+- [
+-   "01a25ac5-8639-7dff-8b94-e0d947d3b7c9",
+- ]
++ []
+
+ ❯ tests/e2e/query.e2e.ts:37:66
+     35|       }
+     36|     }).map(r=>r.id).sort()
+     37|     expect.soft(out.data.map((r:Row)=>r.id).sort(),field+' '+op).toEqu…
+       |                                                                  ^
+     38|     expect.soft(out.meta.total,field+' '+op).toBe(expected.length)
+     39|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[23/35]⎯
+
+ FAIL  tests/e2e/query.e2e.ts > checks every filter operation on updatedAt
+AssertionError: updatedAt eq: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ tests/e2e/query.e2e.ts:38:46
+     36|     }).map(r=>r.id).sort()
+     37|     expect.soft(out.data.map((r:Row)=>r.id).sort(),field+' '+op).toEqu…
+     38|     expect.soft(out.meta.total,field+' '+op).toBe(expected.length)
+       |                                              ^
+     39|   }
+     40| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[24/35]⎯
+
+ FAIL  tests/e2e/query.e2e.ts > checks every filter operation on updatedAt
+AssertionError: updatedAt neq: expected [ …(3) ] to deeply equal [ …(2) ]
+
+- Expected
++ Received
+
+  [
+    "01a25ac5-8632-7c01-956b-e24011b5d910",
++   "01a25ac5-8639-7dff-8b94-e0d947d3b7c9",
+    "01a25ac5-8642-7a20-991b-7059651332a4",
+  ]
+
+ ❯ tests/e2e/query.e2e.ts:37:66
+     35|       }
+     36|     }).map(r=>r.id).sort()
+     37|     expect.soft(out.data.map((r:Row)=>r.id).sort(),field+' '+op).toEqu…
+       |                                                                  ^
+     38|     expect.soft(out.meta.total,field+' '+op).toBe(expected.length)
+     39|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[25/35]⎯
+
+ FAIL  tests/e2e/query.e2e.ts > checks every filter operation on updatedAt
+AssertionError: updatedAt neq: expected 3 to be 2 // Object.is equality
+
+- Expected
++ Received
+
+- 2
++ 3
+
+ ❯ tests/e2e/query.e2e.ts:38:46
+     36|     }).map(r=>r.id).sort()
+     37|     expect.soft(out.data.map((r:Row)=>r.id).sort(),field+' '+op).toEqu…
+     38|     expect.soft(out.meta.total,field+' '+op).toBe(expected.length)
+       |                                              ^
+     39|   }
+     40| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[26/35]⎯
+
+ FAIL  tests/e2e/query.e2e.ts > checks every filter operation on updatedAt
+AssertionError: updatedAt in: expected [] to deeply equal [ Array(1) ]
+
+- Expected
++ Received
+
+- [
+-   "01a25ac5-8639-7dff-8b94-e0d947d3b7c9",
+- ]
++ []
+
+ ❯ tests/e2e/query.e2e.ts:37:66
+     35|       }
+     36|     }).map(r=>r.id).sort()
+     37|     expect.soft(out.data.map((r:Row)=>r.id).sort(),field+' '+op).toEqu…
+       |                                                                  ^
+     38|     expect.soft(out.meta.total,field+' '+op).toBe(expected.length)
+     39|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[27/35]⎯
+
+ FAIL  tests/e2e/query.e2e.ts > checks every filter operation on updatedAt
+AssertionError: updatedAt in: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ tests/e2e/query.e2e.ts:38:46
+     36|     }).map(r=>r.id).sort()
+     37|     expect.soft(out.data.map((r:Row)=>r.id).sort(),field+' '+op).toEqu…
+     38|     expect.soft(out.meta.total,field+' '+op).toBe(expected.length)
+       |                                              ^
+     39|   }
+     40| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[28/35]⎯
+
+ FAIL  tests/e2e/query.e2e.ts > checks every filter operation on updatedAt
+AssertionError: updatedAt nin: expected [ …(3) ] to deeply equal [ …(2) ]
+
+- Expected
++ Received
+
+  [
+    "01a25ac5-8632-7c01-956b-e24011b5d910",
++   "01a25ac5-8639-7dff-8b94-e0d947d3b7c9",
+    "01a25ac5-8642-7a20-991b-7059651332a4",
+  ]
+
+ ❯ tests/e2e/query.e2e.ts:37:66
+     35|       }
+     36|     }).map(r=>r.id).sort()
+     37|     expect.soft(out.data.map((r:Row)=>r.id).sort(),field+' '+op).toEqu…
+       |                                                                  ^
+     38|     expect.soft(out.meta.total,field+' '+op).toBe(expected.length)
+     39|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[29/35]⎯
+
+ FAIL  tests/e2e/query.e2e.ts > checks every filter operation on updatedAt
+AssertionError: updatedAt nin: expected 3 to be 2 // Object.is equality
+
+- Expected
++ Received
+
+- 2
++ 3
+
+ ❯ tests/e2e/query.e2e.ts:38:46
+     36|     }).map(r=>r.id).sort()
+     37|     expect.soft(out.data.map((r:Row)=>r.id).sort(),field+' '+op).toEqu…
+     38|     expect.soft(out.meta.total,field+' '+op).toBe(expected.length)
+       |                                              ^
+     39|   }
+     40| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[30/35]⎯
+
+ FAIL  tests/e2e/query.e2e.ts > checks every filter operation on updatedAt
+AssertionError: updatedAt gt: expected [ …(2) ] to deeply equal [ Array(1) ]
+
+- Expected
++ Received
+
+  [
++   "01a25ac5-8639-7dff-8b94-e0d947d3b7c9",
+    "01a25ac5-8642-7a20-991b-7059651332a4",
+  ]
+
+ ❯ tests/e2e/query.e2e.ts:37:66
+     35|       }
+     36|     }).map(r=>r.id).sort()
+     37|     expect.soft(out.data.map((r:Row)=>r.id).sort(),field+' '+op).toEqu…
+       |                                                                  ^
+     38|     expect.soft(out.meta.total,field+' '+op).toBe(expected.length)
+     39|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[31/35]⎯
+
+ FAIL  tests/e2e/query.e2e.ts > checks every filter operation on updatedAt
+AssertionError: updatedAt gt: expected 2 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 2
+
+ ❯ tests/e2e/query.e2e.ts:38:46
+     36|     }).map(r=>r.id).sort()
+     37|     expect.soft(out.data.map((r:Row)=>r.id).sort(),field+' '+op).toEqu…
+     38|     expect.soft(out.meta.total,field+' '+op).toBe(expected.length)
+       |                                              ^
+     39|   }
+     40| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[32/35]⎯
+
+ FAIL  tests/e2e/query.e2e.ts > checks every filter operation on updatedAt
+AssertionError: updatedAt lte: expected [ Array(1) ] to deeply equal [ …(2) ]
+
+- Expected
++ Received
+
+  [
+    "01a25ac5-8632-7c01-956b-e24011b5d910",
+-   "01a25ac5-8639-7dff-8b94-e0d947d3b7c9",
+  ]
+
+ ❯ tests/e2e/query.e2e.ts:37:66
+     35|       }
+     36|     }).map(r=>r.id).sort()
+     37|     expect.soft(out.data.map((r:Row)=>r.id).sort(),field+' '+op).toEqu…
+       |                                                                  ^
+     38|     expect.soft(out.meta.total,field+' '+op).toBe(expected.length)
+     39|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[33/35]⎯
+
+ FAIL  tests/e2e/query.e2e.ts > checks every filter operation on updatedAt
+AssertionError: updatedAt lte: expected 1 to be 2 // Object.is equality
+
+- Expected
++ Received
+
+- 2
++ 1
+
+ ❯ tests/e2e/query.e2e.ts:38:46
+     36|     }).map(r=>r.id).sort()
+     37|     expect.soft(out.data.map((r:Row)=>r.id).sort(),field+' '+op).toEqu…
+     38|     expect.soft(out.meta.total,field+' '+op).toBe(expected.length)
+       |                                              ^
+     39|   }
+     40| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[34/35]⎯
+
+ FAIL  tests/e2e/query.e2e.ts > invalid typed filter ownerId gets a client error
+ FAIL  tests/e2e/query.e2e.ts > invalid typed filter createdAt gets a client error
+ FAIL  tests/e2e/query.e2e.ts > invalid typed filter updatedAt gets a client error
+AssertionError: expected [ 400, 422 ] to include 500
+ ❯ tests/e2e/query.e2e.ts:82:21
+     80| it.each([['ownerId','unassigned'],['createdAt','yesterday-ish'],['upda…
+     81|   const res=await request(path+params({filters:JSON.stringify([{field,…
+     82|   expect([400,422]).toContain(res.status)
+       |                     ^
+     83|   await json(res,res.status)
+     84| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[35/35]⎯
+
+
+ Test Files  5 failed (5)
+      Tests  15 failed | 39 passed (54)
+   Start at  17:55:56
+   Duration  69.30s (tests 100%)
+

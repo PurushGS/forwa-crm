@@ -1,0 +1,2199 @@
+{
+  "generatedAt": "2026-12-09T00:00:00+05:30",
+  "competitors": [
+    {
+      "name": "LeadSquared",
+      "origin": "India (Bengaluru)",
+      "positioning": "Sales-execution CRM + marketing automation for high-velocity B2C (edtech, BFSI, healthcare).",
+      "bestFor": "Large Indian edtech inside-sales and field teams needing routing, telephony and mobile.",
+      "pricing": "Per user/month: Lite ~$15-25, Pro ~$50, Super ~$100 (aggregators); Sales Pro $60 on vendor page; education plans tiered by enrolment range. Telephony/WhatsApp billed by provider.",
+      "awards": [
+        "2025 Crozdesk Trusted Vendor of the Year (self-reported)",
+        "2025 Power Product of the Year (self-reported)",
+        "G2 High Performer: Enterprise 2021",
+        "G2 4.5/5 (~300 reviews)"
+      ],
+      "strengths": [
+        "Distribution Engine: round-robin, weighted, capacity routing with fallback",
+        "Edtech references: BYJU's, upGrad (TAT 36h to 30 min), Scaler, Cuemath",
+        "Telephony & WhatsApp connectors (Exotel, Tata Tele, Airtel, Interakt)",
+        "Mobile app with offline forms, geo check-in, geofencing"
+      ],
+      "complaints": [
+        "Slow loading and slow with large datasets",
+        "Steep learning curve, overly complex UI incl. mobile",
+        "Slow support responses",
+        "Back-end complexity forces reliance on account rep"
+      ],
+      "edtechFit": 5,
+      "features": {
+        "utm_attribution": "strong",
+        "meta_google_lead_connectors": "strong",
+        "reenquiry": "basic",
+        "form_builder": "strong",
+        "merge_ui": "unknown",
+        "consent_flags": "unknown",
+        "erasure_retention": "unknown",
+        "dispositions": "strong",
+        "next_followup": "strong",
+        "lost_reason": "basic",
+        "multi_pipeline": "unknown",
+        "enrolment_objects": "unknown",
+        "click_to_whatsapp_call": "strong",
+        "cloud_telephony": "strong",
+        "own_telephony": "none",
+        "whatsapp_bsp": "strong",
+        "round_robin": "strong",
+        "advanced_routing": "strong",
+        "first_touch_tat": "strong",
+        "sla_reassign": "strong",
+        "tasks_ui": "strong",
+        "bulk_actions": "strong",
+        "global_search": "unknown",
+        "notifications": "strong",
+        "dashboards": "strong",
+        "leaderboard": "strong",
+        "bi_access": "unknown",
+        "report_builder": "basic",
+        "rule_scoring": "unknown",
+        "ml_scoring": "unknown",
+        "segment_sync": "unknown",
+        "campaign_engine": "strong",
+        "payment_links": "unknown",
+        "invoicing_emi": "unknown",
+        "ai_actor_audit": "unknown",
+        "ai_summaries": "unknown",
+        "ai_qualification": "unknown",
+        "idempotency_ratelimit": "unknown",
+        "workflow_builder": "strong",
+        "teams_scope": "strong",
+        "export_control": "strong",
+        "phone_masking": "unknown",
+        "sso": "unknown",
+        "responsive_web": "basic",
+        "native_app_offline": "strong"
+      },
+      "sources": [
+        "https://www.leadsquared.com/edtech-crm",
+        "https://www.leadsquared.com/case-studies/upgrad-reduces-lead-response-tat",
+        "https://help.leadsquared.com/distribution-engine-how-weighted-distribution-works/",
+        "https://help.leadsquared.com/news/product-updates-distribution-engine/",
+        "https://help.leadsquared.com/category/integrations-apps/telephony-integrations",
+        "https://help.leadsquared.com/whatsapp-business-messaging-connector/",
+        "https://help.leadsquared.com/?p=8658",
+        "https://help.leadsquared.com/?p=4073",
+        "https://help.leadsquared.com/access-control-sales-users-groups/",
+        "https://www.g2.com/products/leadsquared-sales-crm/reviews",
+        "https://leadsquared.com/sales-crm-pricing",
+        "https://www.leadsquared.com/our-story"
+      ]
+    },
+    {
+      "name": "Zoho CRM",
+      "origin": "India (Chennai)",
+      "positioning": "Broad, highly customisable, value-priced CRM suite with Zia AI and the Zoho ecosystem.",
+      "bestFor": "Cost-conscious teams wanting deep customisation and suite integration.",
+      "pricing": "INR/user/month annual ex-GST (reseller-reported): Free (3 users), Standard ₹800, Professional ₹1,400, Enterprise ₹2,400, Ultimate ₹2,600.",
+      "awards": [
+        "Gartner MQ SFA Visionary 2024 & 2025",
+        "Gartner MQ CRM Sales Platform Challenger 2026",
+        "Forrester Wave CRM Strong Performer 2025",
+        "Nucleus SFA Value Matrix Leader",
+        "Postman Developers' Choice 2025",
+        "Forbes Best CRM 2024/2025",
+        "G2 Fall 2025 CRM Grid Leader quadrant"
+      ],
+      "strengths": [
+        "Customisation of modules/fields/Blueprint",
+        "Price-to-value",
+        "Roles + profiles + territories + FLS security model",
+        "Exotel/telephony integrations"
+      ],
+      "complaints": [
+        "Complexity (68 G2 mentions)",
+        "Not user-friendly / poor interface design",
+        "Often needs a developer for changes",
+        "Slowness"
+      ],
+      "edtechFit": 3,
+      "features": {
+        "utm_attribution": "strong",
+        "meta_google_lead_connectors": "strong",
+        "reenquiry": "unknown",
+        "form_builder": "strong",
+        "merge_ui": "strong",
+        "consent_flags": "unknown",
+        "erasure_retention": "unknown",
+        "dispositions": "unknown",
+        "next_followup": "strong",
+        "lost_reason": "strong",
+        "multi_pipeline": "strong",
+        "enrolment_objects": "unknown",
+        "click_to_whatsapp_call": "unknown",
+        "cloud_telephony": "strong",
+        "own_telephony": "none",
+        "whatsapp_bsp": "unknown",
+        "round_robin": "strong",
+        "advanced_routing": "basic",
+        "first_touch_tat": "unknown",
+        "sla_reassign": "unknown",
+        "tasks_ui": "strong",
+        "bulk_actions": "strong",
+        "global_search": "strong",
+        "notifications": "unknown",
+        "dashboards": "strong",
+        "leaderboard": "unknown",
+        "bi_access": "strong",
+        "report_builder": "strong",
+        "rule_scoring": "strong",
+        "ml_scoring": "basic",
+        "segment_sync": "unknown",
+        "campaign_engine": "basic",
+        "payment_links": "unknown",
+        "invoicing_emi": "basic",
+        "ai_actor_audit": "unknown",
+        "ai_summaries": "basic",
+        "ai_qualification": "unknown",
+        "idempotency_ratelimit": "unknown",
+        "workflow_builder": "strong",
+        "teams_scope": "strong",
+        "export_control": "strong",
+        "phone_masking": "unknown",
+        "sso": "strong",
+        "responsive_web": "strong",
+        "native_app_offline": "basic"
+      },
+      "sources": [
+        "https://www.zoho.com/crm/awards.html",
+        "https://www.zoho.com/crm/help/security/",
+        "https://help.zoho.com/portal/en/kb/crm/security-control/data-security-types/articles/data-security-types",
+        "https://www.zoho.in/crm/role-based-security.html?src=ftrs",
+        "https://itforsme.in/pricing/zoho-crm-india",
+        "https://g2.com/products/zoho-crm/reviews?page=2",
+        "https://developer.exotel.com/docs/integrations/zoho-crm"
+      ]
+    },
+    {
+      "name": "Zoho Bigin",
+      "origin": "India (Chennai)",
+      "positioning": "Pipeline-first micro-CRM for small teams moving off spreadsheets.",
+      "bestFor": "First-time CRM users and micro businesses.",
+      "pricing": "Express ₹400/user/month annual (official India clarification); Premier ~₹720 (aggregator); free tier (users disputed).",
+      "awards": [
+        "unknown"
+      ],
+      "strengths": [
+        "Very simple pipelines",
+        "Cheap",
+        "~70% of Indian customers never used a CRM before",
+        "Upgrade path to Zoho CRM"
+      ],
+      "complaints": [
+        "Advanced features limited",
+        "Not built for high volume"
+      ],
+      "edtechFit": 2,
+      "features": {
+        "utm_attribution": "unknown",
+        "meta_google_lead_connectors": "unknown",
+        "reenquiry": "unknown",
+        "form_builder": "basic",
+        "merge_ui": "unknown",
+        "consent_flags": "unknown",
+        "erasure_retention": "unknown",
+        "dispositions": "unknown",
+        "next_followup": "unknown",
+        "lost_reason": "unknown",
+        "multi_pipeline": "strong",
+        "enrolment_objects": "unknown",
+        "click_to_whatsapp_call": "unknown",
+        "cloud_telephony": "unknown",
+        "own_telephony": "unknown",
+        "whatsapp_bsp": "unknown",
+        "round_robin": "none",
+        "advanced_routing": "unknown",
+        "first_touch_tat": "unknown",
+        "sla_reassign": "unknown",
+        "tasks_ui": "strong",
+        "bulk_actions": "unknown",
+        "global_search": "unknown",
+        "notifications": "unknown",
+        "dashboards": "unknown",
+        "leaderboard": "unknown",
+        "bi_access": "unknown",
+        "report_builder": "basic",
+        "rule_scoring": "none",
+        "ml_scoring": "unknown",
+        "segment_sync": "unknown",
+        "campaign_engine": "none",
+        "payment_links": "unknown",
+        "invoicing_emi": "unknown",
+        "ai_actor_audit": "unknown",
+        "ai_summaries": "unknown",
+        "ai_qualification": "unknown",
+        "idempotency_ratelimit": "unknown",
+        "workflow_builder": "basic",
+        "teams_scope": "unknown",
+        "export_control": "unknown",
+        "phone_masking": "unknown",
+        "sso": "unknown",
+        "responsive_web": "basic",
+        "native_app_offline": "unknown"
+      },
+      "sources": [
+        "https://www.bigin.com/articles/bigin-india-pricing-clarification.html",
+        "https://capterra.in/software/204998/bigin-by-zoho-crm",
+        "https://cxotoday.com/media-coverage/bigin-zohos-crm-for-small-businesses-grows-74-yoy-introduces-team-pipelines/"
+      ]
+    },
+    {
+      "name": "Freshsales (Freshworks)",
+      "origin": "India/US (Chennai roots)",
+      "positioning": "Easy-to-use AI-assisted (Freddy) sales CRM with built-in phone, chat and email.",
+      "bestFor": "SMB/mid-market teams wanting fast setup and built-in calling.",
+      "pricing": "USD/user/month annual: Growth $9, Pro $39, Enterprise $59 (official). FLS, custom modules, sandbox are Enterprise-only.",
+      "awards": [
+        "G2 SMB CRM segment leader (vendor claim, undated)",
+        "G2 4.5/5 (~1,200 reviews)"
+      ],
+      "strengths": [
+        "Intuitive UI",
+        "Built-in phone",
+        "Roles x Scope visibility model; territory hierarchy",
+        "Good support (G2 8.8)"
+      ],
+      "complaints": [
+        "Missing/limited features",
+        "Steep learning curve for reports & workflows",
+        "Limited native integrations",
+        "Key controls gated to top tier"
+      ],
+      "edtechFit": 3,
+      "features": {
+        "utm_attribution": "unknown",
+        "meta_google_lead_connectors": "unknown",
+        "reenquiry": "unknown",
+        "form_builder": "unknown",
+        "merge_ui": "unknown",
+        "consent_flags": "unknown",
+        "erasure_retention": "unknown",
+        "dispositions": "unknown",
+        "next_followup": "strong",
+        "lost_reason": "unknown",
+        "multi_pipeline": "strong",
+        "enrolment_objects": "unknown",
+        "click_to_whatsapp_call": "unknown",
+        "cloud_telephony": "strong",
+        "own_telephony": "basic",
+        "whatsapp_bsp": "unknown",
+        "round_robin": "basic",
+        "advanced_routing": "unknown",
+        "first_touch_tat": "unknown",
+        "sla_reassign": "unknown",
+        "tasks_ui": "strong",
+        "bulk_actions": "strong",
+        "global_search": "strong",
+        "notifications": "strong",
+        "dashboards": "strong",
+        "leaderboard": "unknown",
+        "bi_access": "unknown",
+        "report_builder": "unknown",
+        "rule_scoring": "basic",
+        "ml_scoring": "basic",
+        "segment_sync": "unknown",
+        "campaign_engine": "basic",
+        "payment_links": "none",
+        "invoicing_emi": "unknown",
+        "ai_actor_audit": "unknown",
+        "ai_summaries": "basic",
+        "ai_qualification": "unknown",
+        "idempotency_ratelimit": "unknown",
+        "workflow_builder": "strong",
+        "teams_scope": "strong",
+        "export_control": "unknown",
+        "phone_masking": "unknown",
+        "sso": "strong",
+        "responsive_web": "strong",
+        "native_app_offline": "unknown"
+      },
+      "sources": [
+        "https://www.freshworks.com/crm/pricing/",
+        "https://support.freshsales.io/support/solutions/articles/216843-how-to-manage-user-permission-and-data-access-in-freshsales",
+        "https://crmsupport.freshworks.com/support/solutions/articles/50000002413-how-to-configure-field-permissions-for-roles-",
+        "https://crmsupport.freshworks.com/support/solutions/articles/50000009235-what-is-territory-hierarchy-and-how-can-i-enable-it-",
+        "https://www.g2.com/products/Freshsales/reviews",
+        "https://freshworks.com/crm/g2-smb-grid"
+      ]
+    },
+    {
+      "name": "Meritto (formerly NoPaperForms)",
+      "origin": "India (Gurugram)",
+      "positioning": "'AI Operating System for Student Enrollments': inquiry to application, payment and enrolment for institutions.",
+      "bestFor": "Universities, colleges and institutes running admissions cycles.",
+      "pricing": "Quote-only; competitor claims per-application pricing; FitGap lists ~$8,000/yr (unverified).",
+      "awards": [
+        "Deloitte Technology Fast 50 India 2024 (NoPaperForms)",
+        "Entrepreneur India Hottest Startup (undated)",
+        "IDA Startup of the Year (undated)"
+      ],
+      "strengths": [
+        "End-to-end enrolment: form builder, application manager, payments, Loan Connect",
+        "Smart lead distribution by programme/campus/language/performance",
+        "WhatsApp API, live counselling chat, voice broadcasts",
+        "Mio AI / Niaa agents"
+      ],
+      "complaints": [
+        "Occasional lag",
+        "Slow report downloads",
+        "Opaque pricing"
+      ],
+      "edtechFit": 5,
+      "features": {
+        "utm_attribution": "unknown",
+        "meta_google_lead_connectors": "unknown",
+        "reenquiry": "basic",
+        "form_builder": "strong",
+        "merge_ui": "unknown",
+        "consent_flags": "unknown",
+        "erasure_retention": "unknown",
+        "dispositions": "basic",
+        "next_followup": "strong",
+        "lost_reason": "unknown",
+        "multi_pipeline": "unknown",
+        "enrolment_objects": "strong",
+        "click_to_whatsapp_call": "unknown",
+        "cloud_telephony": "unknown",
+        "own_telephony": "none",
+        "whatsapp_bsp": "strong",
+        "round_robin": "strong",
+        "advanced_routing": "strong",
+        "first_touch_tat": "unknown",
+        "sla_reassign": "unknown",
+        "tasks_ui": "unknown",
+        "bulk_actions": "unknown",
+        "global_search": "unknown",
+        "notifications": "strong",
+        "dashboards": "strong",
+        "leaderboard": "strong",
+        "bi_access": "unknown",
+        "report_builder": "unknown",
+        "rule_scoring": "unknown",
+        "ml_scoring": "unknown",
+        "segment_sync": "basic",
+        "campaign_engine": "strong",
+        "payment_links": "strong",
+        "invoicing_emi": "strong",
+        "ai_actor_audit": "unknown",
+        "ai_summaries": "unknown",
+        "ai_qualification": "strong",
+        "idempotency_ratelimit": "unknown",
+        "workflow_builder": "unknown",
+        "teams_scope": "unknown",
+        "export_control": "unknown",
+        "phone_masking": "unknown",
+        "sso": "unknown",
+        "responsive_web": "basic",
+        "native_app_offline": "unknown"
+      },
+      "sources": [
+        "https://www.meritto.com",
+        "https://www.softwareadvice.com/crm/comprehensive-admission-suite-profile/",
+        "https://business-standard.com/content/press-releases-ani/nopaperforms-wins-deloitte-s-2024-technology-fast-50-india-award-again-124122000740_1.html",
+        "https://cxotoday.com/media-coverage/meritto-launches-mio-ai-the-autonomous-agent-suite-purpose-built-for-education/",
+        "https://www.leadsquared.com/industries/education/nopaperforms-alternatives/"
+      ]
+    },
+    {
+      "name": "Kylas",
+      "origin": "India",
+      "positioning": "SMB sales CRM with flat, unlimited-user pricing.",
+      "bestFor": "Indian SMBs that want predictable cost and many users.",
+      "pricing": "Flat per org: Elevate ~₹12,999 or ~$250/month (unlimited users, 100k records); free tier ~1,000 records; field-sales add-on ~$10/user (aggregators conflict).",
+      "awards": [
+        "Gartner Digital Markets / GetApp Category Leader 2025 (self-reported)",
+        "FinancesOnline Rising Star 2021"
+      ],
+      "strengths": [
+        "Flat pricing, unlimited users",
+        "Built-in WhatsApp",
+        "Field-sales tracking",
+        "Easy customisation"
+      ],
+      "complaints": [
+        "Reporting not advanced enough",
+        "Less known brand"
+      ],
+      "edtechFit": 3,
+      "features": {
+        "utm_attribution": "unknown",
+        "meta_google_lead_connectors": "unknown",
+        "reenquiry": "unknown",
+        "form_builder": "unknown",
+        "merge_ui": "unknown",
+        "consent_flags": "unknown",
+        "erasure_retention": "unknown",
+        "dispositions": "unknown",
+        "next_followup": "unknown",
+        "lost_reason": "unknown",
+        "multi_pipeline": "unknown",
+        "enrolment_objects": "unknown",
+        "click_to_whatsapp_call": "strong",
+        "cloud_telephony": "unknown",
+        "own_telephony": "unknown",
+        "whatsapp_bsp": "strong",
+        "round_robin": "unknown",
+        "advanced_routing": "unknown",
+        "first_touch_tat": "unknown",
+        "sla_reassign": "unknown",
+        "tasks_ui": "strong",
+        "bulk_actions": "unknown",
+        "global_search": "unknown",
+        "notifications": "unknown",
+        "dashboards": "basic",
+        "leaderboard": "unknown",
+        "bi_access": "unknown",
+        "report_builder": "basic",
+        "rule_scoring": "unknown",
+        "ml_scoring": "unknown",
+        "segment_sync": "unknown",
+        "campaign_engine": "unknown",
+        "payment_links": "unknown",
+        "invoicing_emi": "unknown",
+        "ai_actor_audit": "unknown",
+        "ai_summaries": "unknown",
+        "ai_qualification": "unknown",
+        "idempotency_ratelimit": "unknown",
+        "workflow_builder": "basic",
+        "teams_scope": "unknown",
+        "export_control": "unknown",
+        "phone_masking": "unknown",
+        "sso": "unknown",
+        "responsive_web": "basic",
+        "native_app_offline": "strong"
+      },
+      "sources": [
+        "https://www.techimply.com/profile/kylas",
+        "https://www.g2.com/products/kylas-sales-crm/discuss",
+        "https://us.fitgap.com/products/kylas-sales-crm",
+        "https://kylas.io/blog/kylas-sales-crm-getapp-category-leader-2025",
+        "https://www.capterra.com/p/210630/Kylas/"
+      ]
+    },
+    {
+      "name": "TeleCRM",
+      "origin": "India",
+      "positioning": "Calling-first, WhatsApp-first CRM for Indian MSMEs; agents call from own phones with auto-recording.",
+      "bestFor": "Small tele-calling teams on personal/company SIMs.",
+      "pricing": "~₹599-1,049/user/month; Meta WhatsApp charges extra (aggregators).",
+      "awards": [
+        "unknown"
+      ],
+      "strengths": [
+        "1-click 'who to call next' dialer",
+        "SIM call recording & tracking",
+        "WhatsApp templates, bots, broadcasts",
+        "Lead capture from FB/IG, IndiaMART, Justdial",
+        "Leaderboards"
+      ],
+      "complaints": [
+        "Thin review base",
+        "Reported WhatsApp reliability issues (biased source)",
+        "Shallow reporting",
+        "Inconsistent support"
+      ],
+      "edtechFit": 3,
+      "features": {
+        "utm_attribution": "unknown",
+        "meta_google_lead_connectors": "strong",
+        "reenquiry": "unknown",
+        "form_builder": "unknown",
+        "merge_ui": "unknown",
+        "consent_flags": "unknown",
+        "erasure_retention": "unknown",
+        "dispositions": "strong",
+        "next_followup": "strong",
+        "lost_reason": "unknown",
+        "multi_pipeline": "unknown",
+        "enrolment_objects": "unknown",
+        "click_to_whatsapp_call": "strong",
+        "cloud_telephony": "basic",
+        "own_telephony": "strong",
+        "whatsapp_bsp": "strong",
+        "round_robin": "basic",
+        "advanced_routing": "unknown",
+        "first_touch_tat": "unknown",
+        "sla_reassign": "unknown",
+        "tasks_ui": "unknown",
+        "bulk_actions": "unknown",
+        "global_search": "unknown",
+        "notifications": "unknown",
+        "dashboards": "basic",
+        "leaderboard": "strong",
+        "bi_access": "unknown",
+        "report_builder": "unknown",
+        "rule_scoring": "unknown",
+        "ml_scoring": "unknown",
+        "segment_sync": "unknown",
+        "campaign_engine": "basic",
+        "payment_links": "unknown",
+        "invoicing_emi": "unknown",
+        "ai_actor_audit": "unknown",
+        "ai_summaries": "unknown",
+        "ai_qualification": "unknown",
+        "idempotency_ratelimit": "unknown",
+        "workflow_builder": "unknown",
+        "teams_scope": "basic",
+        "export_control": "unknown",
+        "phone_masking": "unknown",
+        "sso": "unknown",
+        "responsive_web": "basic",
+        "native_app_offline": "strong"
+      },
+      "sources": [
+        "https://telecrm.in",
+        "https://www.g2.com/products/telecrm/reviews",
+        "https://www.softwareadvice.com/crm/telecrm-profile/",
+        "https://prospeo.io/s/telecrm-pricing-reviews-pros-and-cons"
+      ]
+    },
+    {
+      "name": "Superleap",
+      "origin": "India (Bengaluru)",
+      "positioning": "AI-native CRM for Indian enterprise revenue teams: SuperOS data, SuperSense conversation intelligence, SuperAgents, Voice AI. GrowthSchool's current vendor.",
+      "bestFor": "Indian enterprises (esp. education) wanting AI agents on top of CRM.",
+      "pricing": "Not published.",
+      "awards": [
+        "None listed; ₹36 Cr pre-Series A led by Peak XV's Surge"
+      ],
+      "strengths": [
+        "AI agents for enrich/qualify/nurture/audit with human-in-the-loop",
+        "Real-time lead assignment",
+        "Call recordings & Ameyo dialer sync",
+        "Edtech references: Aakash, Cuemath, GrowthSchool"
+      ],
+      "complaints": [
+        "Global lead search weak",
+        "Limited integrations (per reviewer)",
+        "Report/dashboard creation complicated",
+        "Very few public reviews (G2: 2)"
+      ],
+      "edtechFit": 4,
+      "features": {
+        "utm_attribution": "unknown",
+        "meta_google_lead_connectors": "unknown",
+        "reenquiry": "unknown",
+        "form_builder": "unknown",
+        "merge_ui": "unknown",
+        "consent_flags": "unknown",
+        "erasure_retention": "unknown",
+        "dispositions": "basic",
+        "next_followup": "unknown",
+        "lost_reason": "unknown",
+        "multi_pipeline": "unknown",
+        "enrolment_objects": "unknown",
+        "click_to_whatsapp_call": "unknown",
+        "cloud_telephony": "strong",
+        "own_telephony": "none",
+        "whatsapp_bsp": "unknown",
+        "round_robin": "strong",
+        "advanced_routing": "unknown",
+        "first_touch_tat": "basic",
+        "sla_reassign": "unknown",
+        "tasks_ui": "unknown",
+        "bulk_actions": "unknown",
+        "global_search": "basic",
+        "notifications": "unknown",
+        "dashboards": "basic",
+        "leaderboard": "unknown",
+        "bi_access": "unknown",
+        "report_builder": "basic",
+        "rule_scoring": "unknown",
+        "ml_scoring": "unknown",
+        "segment_sync": "unknown",
+        "campaign_engine": "unknown",
+        "payment_links": "unknown",
+        "invoicing_emi": "unknown",
+        "ai_actor_audit": "basic",
+        "ai_summaries": "strong",
+        "ai_qualification": "strong",
+        "idempotency_ratelimit": "unknown",
+        "workflow_builder": "basic",
+        "teams_scope": "unknown",
+        "export_control": "unknown",
+        "phone_masking": "unknown",
+        "sso": "unknown",
+        "responsive_web": "basic",
+        "native_app_offline": "unknown"
+      },
+      "sources": [
+        "https://www.superleap.com",
+        "https://inc42.com/buzz/ai-native-crm-startup-superleap-bags-₹36-cr-led-by-peak-xvs-surge/",
+        "https://india.entrepreneur.com/business-news/superleap-raises-inr-36-cr-in-pre-series-a-led-by-peak-xvs-surge",
+        "https://www.g2.com/products/superleap/reviews"
+      ]
+    },
+    {
+      "name": "Vtiger",
+      "origin": "India (Bengaluru)",
+      "positioning": "Affordable all-in-one CRM (sales, marketing, help desk) with open-source heritage.",
+      "bestFor": "Budget SMBs wanting breadth.",
+      "pricing": "USD/user/month: One Pilot free, Growth $12, Professional $30, Enterprise $42.",
+      "awards": [
+        "unknown; ~4.3/5 on Capterra (~340 reviews)"
+      ],
+      "strengths": [
+        "Value for money",
+        "Generous lower tiers",
+        "Exotel/Ozonetel integrations"
+      ],
+      "complaints": [
+        "Slow response times",
+        "Bare-bones mobile app",
+        "Advanced features need extra spend/developers"
+      ],
+      "edtechFit": 2,
+      "features": {
+        "utm_attribution": "unknown",
+        "meta_google_lead_connectors": "unknown",
+        "reenquiry": "unknown",
+        "form_builder": "unknown",
+        "merge_ui": "unknown",
+        "consent_flags": "unknown",
+        "erasure_retention": "unknown",
+        "dispositions": "unknown",
+        "next_followup": "unknown",
+        "lost_reason": "unknown",
+        "multi_pipeline": "unknown",
+        "enrolment_objects": "unknown",
+        "click_to_whatsapp_call": "unknown",
+        "cloud_telephony": "basic",
+        "own_telephony": "unknown",
+        "whatsapp_bsp": "unknown",
+        "round_robin": "basic",
+        "advanced_routing": "unknown",
+        "first_touch_tat": "unknown",
+        "sla_reassign": "unknown",
+        "tasks_ui": "strong",
+        "bulk_actions": "unknown",
+        "global_search": "unknown",
+        "notifications": "unknown",
+        "dashboards": "unknown",
+        "leaderboard": "unknown",
+        "bi_access": "unknown",
+        "report_builder": "basic",
+        "rule_scoring": "basic",
+        "ml_scoring": "unknown",
+        "segment_sync": "unknown",
+        "campaign_engine": "unknown",
+        "payment_links": "unknown",
+        "invoicing_emi": "unknown",
+        "ai_actor_audit": "unknown",
+        "ai_summaries": "unknown",
+        "ai_qualification": "unknown",
+        "idempotency_ratelimit": "unknown",
+        "workflow_builder": "basic",
+        "teams_scope": "unknown",
+        "export_control": "unknown",
+        "phone_masking": "unknown",
+        "sso": "unknown",
+        "responsive_web": "basic",
+        "native_app_offline": "none"
+      },
+      "sources": [
+        "https://www.capterra.com/p/112491/vtiger-CRM/",
+        "https://www.softwareadvice.com/crm/vtiger-crm-profile/",
+        "https://help.vtiger.com/article/147960422-Exotel-Telephony-Gateway",
+        "https://www.vtiger.com/integrations/ozonetel-integration/"
+      ]
+    },
+    {
+      "name": "Kapture CX",
+      "origin": "India (Bengaluru)",
+      "positioning": "AI customer-experience/service platform: omnichannel ticketing, agent assist, self-service, field service.",
+      "bestFor": "Post-sale learner support, not acquisition.",
+      "pricing": "From ~$39/user/month (listing).",
+      "awards": [
+        "Gartner Peer Insights Customers' Choice 2025, CRM Customer Engagement Center (self-reported)",
+        "SaaSworthy Most Popular CRM Q1 2023"
+      ],
+      "strengths": [
+        "Omnichannel service inbox",
+        "Agent assist AI",
+        "Field service"
+      ],
+      "complaints": [
+        "Not a sales CRM",
+        "Modest review base (Capterra 4.2/40)"
+      ],
+      "edtechFit": 2,
+      "features": {
+        "utm_attribution": "unknown",
+        "meta_google_lead_connectors": "unknown",
+        "reenquiry": "unknown",
+        "form_builder": "unknown",
+        "merge_ui": "unknown",
+        "consent_flags": "unknown",
+        "erasure_retention": "unknown",
+        "dispositions": "unknown",
+        "next_followup": "unknown",
+        "lost_reason": "unknown",
+        "multi_pipeline": "unknown",
+        "enrolment_objects": "unknown",
+        "click_to_whatsapp_call": "unknown",
+        "cloud_telephony": "unknown",
+        "own_telephony": "unknown",
+        "whatsapp_bsp": "basic",
+        "round_robin": "none",
+        "advanced_routing": "unknown",
+        "first_touch_tat": "unknown",
+        "sla_reassign": "unknown",
+        "tasks_ui": "unknown",
+        "bulk_actions": "unknown",
+        "global_search": "unknown",
+        "notifications": "unknown",
+        "dashboards": "basic",
+        "leaderboard": "unknown",
+        "bi_access": "unknown",
+        "report_builder": "unknown",
+        "rule_scoring": "unknown",
+        "ml_scoring": "unknown",
+        "segment_sync": "unknown",
+        "campaign_engine": "unknown",
+        "payment_links": "none",
+        "invoicing_emi": "unknown",
+        "ai_actor_audit": "unknown",
+        "ai_summaries": "basic",
+        "ai_qualification": "unknown",
+        "idempotency_ratelimit": "unknown",
+        "workflow_builder": "unknown",
+        "teams_scope": "unknown",
+        "export_control": "unknown",
+        "phone_masking": "unknown",
+        "sso": "unknown",
+        "responsive_web": "unknown",
+        "native_app_offline": "unknown"
+      },
+      "sources": [
+        "https://www.g2.com/products/kapture-cx/features",
+        "https://yourstory.com/2024/09/kapture-cx-redefining-indias-customer-experience-landscape",
+        "https://www.latestly.com/agency-news/business-news-kapture-cx-rewarded-with-most-popular-software-in-crm-for-q1-2023-and-featured-in-the-best-of-software-2023-list-4978043.html",
+        "https://www.capterra.in/software/144560/Kapture"
+      ]
+    },
+    {
+      "name": "Salesforce",
+      "origin": "US",
+      "positioning": "Enterprise CRM platform; Education Cloud for institutions.",
+      "bestFor": "Large enterprises with admins and SI partners.",
+      "pricing": "USD/user/month (India page): Starter $25, Pro $100, Core $195, Advanced $395, Max $550; Education Cloud editions ~$350+.",
+      "awards": [
+        "G2 2025 Best Software: #1 product (Sales Cloud)",
+        "Gartner MQ SFA Leader 2025"
+      ],
+      "strengths": [
+        "Unlimited customisation & ecosystem",
+        "Gold-standard security model (OWD, roles, sharing rules, FLS)",
+        "AI (Einstein/Agentforce)"
+      ],
+      "complaints": [
+        "Needs a dedicated admin",
+        "Small changes require paid help",
+        "Expensive with add-ons",
+        "Hard for small teams"
+      ],
+      "edtechFit": 3,
+      "features": {
+        "utm_attribution": "strong",
+        "meta_google_lead_connectors": "strong",
+        "reenquiry": "unknown",
+        "form_builder": "strong",
+        "merge_ui": "strong",
+        "consent_flags": "strong",
+        "erasure_retention": "strong",
+        "dispositions": "unknown",
+        "next_followup": "unknown",
+        "lost_reason": "strong",
+        "multi_pipeline": "strong",
+        "enrolment_objects": "strong",
+        "click_to_whatsapp_call": "unknown",
+        "cloud_telephony": "strong",
+        "own_telephony": "unknown",
+        "whatsapp_bsp": "basic",
+        "round_robin": "strong",
+        "advanced_routing": "strong",
+        "first_touch_tat": "unknown",
+        "sla_reassign": "unknown",
+        "tasks_ui": "strong",
+        "bulk_actions": "strong",
+        "global_search": "strong",
+        "notifications": "unknown",
+        "dashboards": "strong",
+        "leaderboard": "unknown",
+        "bi_access": "strong",
+        "report_builder": "strong",
+        "rule_scoring": "strong",
+        "ml_scoring": "strong",
+        "segment_sync": "strong",
+        "campaign_engine": "strong",
+        "payment_links": "basic",
+        "invoicing_emi": "unknown",
+        "ai_actor_audit": "strong",
+        "ai_summaries": "strong",
+        "ai_qualification": "unknown",
+        "idempotency_ratelimit": "strong",
+        "workflow_builder": "strong",
+        "teams_scope": "strong",
+        "export_control": "strong",
+        "phone_masking": "basic",
+        "sso": "strong",
+        "responsive_web": "strong",
+        "native_app_offline": "strong"
+      },
+      "sources": [
+        "https://www.salesforce.com/in/sales/pricing/",
+        "https://www.salesforce.com/in/education/pricing/",
+        "https://company.g2.com/news/g2s-2025-best-software-awards",
+        "https://www.salesforce.com/sales/resources/gartner-mq-leader-sfa-2025/",
+        "https://trailhead.salesforce.com/en/content/learn/modules/data_security/data_security_overview",
+        "https://www.capterra.com/p/61368/Salesforce/reviews/?page=17"
+      ]
+    },
+    {
+      "name": "HubSpot",
+      "origin": "US",
+      "positioning": "Inbound marketing + CRM suite with a popular free CRM.",
+      "bestFor": "Marketing-led B2B; costly for million-contact B2C.",
+      "pricing": "Official INR: Starter from ₹585/seat; Pro ₹7,497/seat + ₹1,25,000 onboarding; Enterprise ₹12,500/seat + ₹2,92,000 onboarding; marketing contacts billed separately.",
+      "awards": [
+        "G2 2024 Best Software: #1 Sales Product (Sales Hub)",
+        "G2 2025 Best Software Companies #3"
+      ],
+      "strengths": [
+        "Ease of use",
+        "Free CRM",
+        "Marketing attribution",
+        "Owned/Team/All record access model"
+      ],
+      "complaints": [
+        "Steep Starter to Pro price jump",
+        "Contact-tier auto-upgrades locked into contracts",
+        "Feature gating",
+        "Mandatory onboarding fees"
+      ],
+      "edtechFit": 2,
+      "features": {
+        "utm_attribution": "strong",
+        "meta_google_lead_connectors": "strong",
+        "reenquiry": "unknown",
+        "form_builder": "strong",
+        "merge_ui": "strong",
+        "consent_flags": "strong",
+        "erasure_retention": "strong",
+        "dispositions": "unknown",
+        "next_followup": "unknown",
+        "lost_reason": "strong",
+        "multi_pipeline": "strong",
+        "enrolment_objects": "unknown",
+        "click_to_whatsapp_call": "unknown",
+        "cloud_telephony": "basic",
+        "own_telephony": "unknown",
+        "whatsapp_bsp": "unknown",
+        "round_robin": "basic",
+        "advanced_routing": "unknown",
+        "first_touch_tat": "unknown",
+        "sla_reassign": "unknown",
+        "tasks_ui": "strong",
+        "bulk_actions": "strong",
+        "global_search": "strong",
+        "notifications": "strong",
+        "dashboards": "strong",
+        "leaderboard": "unknown",
+        "bi_access": "unknown",
+        "report_builder": "strong",
+        "rule_scoring": "strong",
+        "ml_scoring": "basic",
+        "segment_sync": "strong",
+        "campaign_engine": "strong",
+        "payment_links": "basic",
+        "invoicing_emi": "unknown",
+        "ai_actor_audit": "unknown",
+        "ai_summaries": "unknown",
+        "ai_qualification": "unknown",
+        "idempotency_ratelimit": "strong",
+        "workflow_builder": "strong",
+        "teams_scope": "strong",
+        "export_control": "unknown",
+        "phone_masking": "unknown",
+        "sso": "strong",
+        "responsive_web": "strong",
+        "native_app_offline": "none"
+      },
+      "sources": [
+        "https://www.hubspot.com/pricing/sales?currencyCode=INR",
+        "https://knowledge.hubspot.com/records/assign-access-to-records",
+        "https://www.hubspot.com/company-news/hubspot-ranks-1-in-sales-and-marketing-in-g2s-2024-best-software-awards",
+        "https://uk.trustpilot.com/review/hubspot.com?page=6",
+        "https://www.capterra.com/p/152373/HubSpot-CRM/reviews/3611933/"
+      ]
+    },
+    {
+      "name": "Interakt",
+      "origin": "India (Jio Haptik)",
+      "positioning": "WhatsApp Business API BSP: shared inbox, catalogs, payments, bots, broadcasts; D2C/e-commerce focus.",
+      "bestFor": "WhatsApp layer plugged into a CRM.",
+      "pricing": "Growth ₹2,499/month, Advanced ₹3,499/month (+tax) plus Meta per-message fees with markup.",
+      "awards": [
+        "G2 4.5 (66 reviews)"
+      ],
+      "strengths": [
+        "Cheap entry",
+        "Unlimited agents (per competitor)",
+        "Native LeadSquared integration",
+        "In-chat payments & catalog"
+      ],
+      "complaints": [
+        "E-commerce oriented",
+        "Message markup on Meta rates"
+      ],
+      "edtechFit": 3,
+      "features": {
+        "utm_attribution": "unknown",
+        "meta_google_lead_connectors": "unknown",
+        "reenquiry": "unknown",
+        "form_builder": "unknown",
+        "merge_ui": "unknown",
+        "consent_flags": "unknown",
+        "erasure_retention": "unknown",
+        "dispositions": "unknown",
+        "next_followup": "unknown",
+        "lost_reason": "unknown",
+        "multi_pipeline": "unknown",
+        "enrolment_objects": "unknown",
+        "click_to_whatsapp_call": "unknown",
+        "cloud_telephony": "none",
+        "own_telephony": "none",
+        "whatsapp_bsp": "strong",
+        "round_robin": "basic",
+        "advanced_routing": "unknown",
+        "first_touch_tat": "unknown",
+        "sla_reassign": "unknown",
+        "tasks_ui": "unknown",
+        "bulk_actions": "unknown",
+        "global_search": "unknown",
+        "notifications": "unknown",
+        "dashboards": "unknown",
+        "leaderboard": "unknown",
+        "bi_access": "unknown",
+        "report_builder": "unknown",
+        "rule_scoring": "unknown",
+        "ml_scoring": "unknown",
+        "segment_sync": "unknown",
+        "campaign_engine": "strong",
+        "payment_links": "strong",
+        "invoicing_emi": "unknown",
+        "ai_actor_audit": "unknown",
+        "ai_summaries": "unknown",
+        "ai_qualification": "unknown",
+        "idempotency_ratelimit": "unknown",
+        "workflow_builder": "unknown",
+        "teams_scope": "unknown",
+        "export_control": "unknown",
+        "phone_masking": "unknown",
+        "sso": "unknown",
+        "responsive_web": "unknown",
+        "native_app_offline": "none"
+      },
+      "sources": [
+        "https://www.interakt.shop/pricing/?currency=INR",
+        "https://help.leadsquared.com/leadsquared-whatsapp-integration-with-interakt/",
+        "https://www.g2.com/compare/gallabox-vs-wati-vs-haptik-interakt"
+      ]
+    },
+    {
+      "name": "WATI",
+      "origin": "Hong Kong / India",
+      "positioning": "Omnichannel shared inbox, no-code chatbots, broadcasts and in-chat payments; explicit education solution.",
+      "bestFor": "Admissions reminders and student engagement over WhatsApp.",
+      "pricing": "India from ~₹1,999/month; Growth limited to 3 users; 12-20% markup on Meta rates (blogs, conflicting).",
+      "awards": [
+        "G2 4.6 (481 reviews)"
+      ],
+      "strengths": [
+        "Education playbooks",
+        "Flow builder",
+        "Multi-channel inbox"
+      ],
+      "complaints": [
+        "Premium automation costs extra",
+        "User caps on lower tiers"
+      ],
+      "edtechFit": 4,
+      "features": {
+        "utm_attribution": "unknown",
+        "meta_google_lead_connectors": "unknown",
+        "reenquiry": "unknown",
+        "form_builder": "unknown",
+        "merge_ui": "unknown",
+        "consent_flags": "unknown",
+        "erasure_retention": "unknown",
+        "dispositions": "unknown",
+        "next_followup": "unknown",
+        "lost_reason": "unknown",
+        "multi_pipeline": "unknown",
+        "enrolment_objects": "unknown",
+        "click_to_whatsapp_call": "unknown",
+        "cloud_telephony": "unknown",
+        "own_telephony": "none",
+        "whatsapp_bsp": "strong",
+        "round_robin": "basic",
+        "advanced_routing": "unknown",
+        "first_touch_tat": "unknown",
+        "sla_reassign": "unknown",
+        "tasks_ui": "unknown",
+        "bulk_actions": "unknown",
+        "global_search": "unknown",
+        "notifications": "unknown",
+        "dashboards": "unknown",
+        "leaderboard": "unknown",
+        "bi_access": "unknown",
+        "report_builder": "unknown",
+        "rule_scoring": "unknown",
+        "ml_scoring": "unknown",
+        "segment_sync": "unknown",
+        "campaign_engine": "strong",
+        "payment_links": "basic",
+        "invoicing_emi": "unknown",
+        "ai_actor_audit": "unknown",
+        "ai_summaries": "unknown",
+        "ai_qualification": "unknown",
+        "idempotency_ratelimit": "unknown",
+        "workflow_builder": "unknown",
+        "teams_scope": "unknown",
+        "export_control": "unknown",
+        "phone_masking": "unknown",
+        "sso": "unknown",
+        "responsive_web": "unknown",
+        "native_app_offline": "none"
+      },
+      "sources": [
+        "https://www.wati.io/en/education/",
+        "https://support.wati.io/en/articles/11561662-message-based-pricing-all-you-need-to-know",
+        "https://www.g2.com/compare/wati-vs-gallabox"
+      ]
+    },
+    {
+      "name": "Gallabox",
+      "origin": "India (Bengaluru)",
+      "positioning": "WhatsApp shared inbox, Flows/bots and native Razorpay/Stripe/Cashfree payment links.",
+      "bestFor": "WhatsApp-led selling with payment collection in chat.",
+      "pricing": "Entry ~$89/month (~₹7,400) plus Meta fees with markup (aggregators).",
+      "awards": [
+        "G2 4.6 (169 reviews)"
+      ],
+      "strengths": [
+        "Native Razorpay via OAuth",
+        "WhatsApp Flows",
+        "AI-assisted inbox"
+      ],
+      "complaints": [
+        "Pricier than Interakt",
+        "Not education-specific"
+      ],
+      "edtechFit": 3,
+      "features": {
+        "utm_attribution": "unknown",
+        "meta_google_lead_connectors": "unknown",
+        "reenquiry": "unknown",
+        "form_builder": "unknown",
+        "merge_ui": "unknown",
+        "consent_flags": "unknown",
+        "erasure_retention": "unknown",
+        "dispositions": "unknown",
+        "next_followup": "unknown",
+        "lost_reason": "unknown",
+        "multi_pipeline": "unknown",
+        "enrolment_objects": "unknown",
+        "click_to_whatsapp_call": "unknown",
+        "cloud_telephony": "unknown",
+        "own_telephony": "none",
+        "whatsapp_bsp": "strong",
+        "round_robin": "basic",
+        "advanced_routing": "unknown",
+        "first_touch_tat": "unknown",
+        "sla_reassign": "unknown",
+        "tasks_ui": "unknown",
+        "bulk_actions": "unknown",
+        "global_search": "unknown",
+        "notifications": "unknown",
+        "dashboards": "unknown",
+        "leaderboard": "unknown",
+        "bi_access": "unknown",
+        "report_builder": "unknown",
+        "rule_scoring": "unknown",
+        "ml_scoring": "unknown",
+        "segment_sync": "unknown",
+        "campaign_engine": "strong",
+        "payment_links": "strong",
+        "invoicing_emi": "unknown",
+        "ai_actor_audit": "unknown",
+        "ai_summaries": "unknown",
+        "ai_qualification": "unknown",
+        "idempotency_ratelimit": "unknown",
+        "workflow_builder": "unknown",
+        "teams_scope": "unknown",
+        "export_control": "unknown",
+        "phone_masking": "unknown",
+        "sso": "unknown",
+        "responsive_web": "unknown",
+        "native_app_offline": "none"
+      },
+      "sources": [
+        "https://razorpay.com/app-store/gallabox",
+        "https://docs.gallabox.com/integrations/payment-gateways/overview",
+        "https://www.g2.com/compare/wati-vs-gallabox"
+      ]
+    }
+  ],
+  "features": [
+    {
+      "key": "utm_attribution",
+      "name": "Source & UTM attribution (first/last touch)",
+      "category": "capture",
+      "verdict": "v0.1",
+      "rationale": "Marketing can't judge which ads work without it, and it can't be backfilled later.",
+      "effort": "S",
+      "personas": {
+        "agent": "Sees where the lead came from to tailor the pitch.",
+        "manager": "Compares source quality per team.",
+        "marketing": "Core: measures cost per enrolment by campaign."
+      },
+      "competitorsWithIt": [
+        "HubSpot",
+        "Salesforce",
+        "LeadSquared",
+        "Zoho CRM",
+        "Meritto (formerly NoPaperForms)"
+      ]
+    },
+    {
+      "key": "meta_google_lead_connectors",
+      "name": "Native Meta Lead Ads / Google lead-form connectors",
+      "category": "capture",
+      "verdict": "v0.2",
+      "rationale": "Most edtech leads come from Meta forms; webhooks + Zapier work today, a native connector removes the middleman and its delays.",
+      "effort": "M",
+      "personas": {
+        "agent": "Leads arrive within seconds.",
+        "manager": "Fewer missing leads to chase.",
+        "marketing": "No third-party glue to maintain."
+      },
+      "competitorsWithIt": [
+        "LeadSquared",
+        "TeleCRM",
+        "Zoho CRM",
+        "HubSpot",
+        "Kylas"
+      ]
+    },
+    {
+      "key": "reenquiry",
+      "name": "Re-enquiry detection & alert on duplicate submissions",
+      "category": "capture",
+      "verdict": "v0.1",
+      "rationale": "A lead who fills a form again is the hottest lead you have; today our dedupe silently merges it.",
+      "effort": "S",
+      "personas": {
+        "agent": "Instant alert to call back a warm lead.",
+        "manager": "Sees re-enquiry volume per owner.",
+        "marketing": "Counts true unique vs repeat leads."
+      },
+      "competitorsWithIt": [
+        "LeadSquared",
+        "Meritto (formerly NoPaperForms)"
+      ]
+    },
+    {
+      "key": "form_builder",
+      "name": "Hosted web-form / landing-page builder",
+      "category": "capture",
+      "verdict": "dont",
+      "rationale": "Marketing already has page tools; just post to our webhook.",
+      "effort": "L",
+      "personas": {
+        "agent": "None.",
+        "manager": "None.",
+        "marketing": "Keeps using existing page builders."
+      },
+      "competitorsWithIt": [
+        "LeadSquared",
+        "HubSpot",
+        "Meritto (formerly NoPaperForms)",
+        "Zoho CRM"
+      ]
+    },
+    {
+      "key": "merge_ui",
+      "name": "Manual merge screen (pick field by field)",
+      "category": "data",
+      "verdict": "v0.2",
+      "rationale": "Import already flags conflicting duplicates; someone needs a screen to resolve them safely.",
+      "effort": "M",
+      "personas": {
+        "agent": "Fewer duplicate calls to the same person.",
+        "manager": "Cleaner ownership disputes.",
+        "marketing": "Cleaner counts."
+      },
+      "competitorsWithIt": [
+        "Salesforce",
+        "HubSpot",
+        "Zoho CRM"
+      ]
+    },
+    {
+      "key": "consent_flags",
+      "name": "Consent, opt-out & DND fields with timestamp/source",
+      "category": "data",
+      "verdict": "v0.1",
+      "rationale": "India's DPDP duties land in 2027; capturing consent now is cheap, reconstructing it later is impossible.",
+      "effort": "S",
+      "personas": {
+        "agent": "Knows not to message opted-out leads.",
+        "manager": "Lower complaint risk.",
+        "marketing": "Can legally target only consented leads."
+      },
+      "competitorsWithIt": [
+        "Salesforce",
+        "HubSpot"
+      ]
+    },
+    {
+      "key": "erasure_retention",
+      "name": "Right-to-erasure & retention jobs (DPDP)",
+      "category": "data",
+      "verdict": "later",
+      "rationale": "Required by ~May 2027; design deletes through the record service now.",
+      "effort": "M",
+      "personas": {
+        "agent": "None.",
+        "manager": "None.",
+        "marketing": "Compliant audiences."
+      },
+      "competitorsWithIt": [
+        "Salesforce",
+        "HubSpot"
+      ]
+    },
+    {
+      "key": "dispositions",
+      "name": "Call disposition codes (Connected, RNR, Call back…)",
+      "category": "pipeline",
+      "verdict": "v0.1",
+      "rationale": "It's the counsellor's main action and what managers coach on; free-text notes can't be reported.",
+      "effort": "S",
+      "personas": {
+        "agent": "One tap to log the outcome.",
+        "manager": "Connect-rate and outcome reports.",
+        "marketing": "Learns which sources are unreachable."
+      },
+      "competitorsWithIt": [
+        "LeadSquared",
+        "TeleCRM",
+        "Meritto (formerly NoPaperForms)",
+        "Superleap"
+      ]
+    },
+    {
+      "key": "next_followup",
+      "name": "Next follow-up date + 'Due today / Overdue' filters",
+      "category": "pipeline",
+      "verdict": "v0.1",
+      "rationale": "Replaces the Sheets 'callback date' column on day one without waiting for the Tasks UI.",
+      "effort": "S",
+      "personas": {
+        "agent": "A daily call list that builds itself.",
+        "manager": "Sees overdue follow-ups per agent.",
+        "marketing": "Fewer leads dropped mid-funnel."
+      },
+      "competitorsWithIt": [
+        "LeadSquared",
+        "Zoho CRM",
+        "Freshsales (Freshworks)",
+        "TeleCRM",
+        "HubSpot",
+        "Salesforce"
+      ]
+    },
+    {
+      "key": "lost_reason",
+      "name": "Mandatory lost reason",
+      "category": "pipeline",
+      "verdict": "v0.1",
+      "rationale": "Managers and marketing need to know why leads die.",
+      "effort": "S",
+      "personas": {
+        "agent": "One extra click when marking Lost.",
+        "manager": "Coachable loss patterns.",
+        "marketing": "Feedback on lead quality per source."
+      },
+      "competitorsWithIt": [
+        "Zoho CRM",
+        "Salesforce",
+        "HubSpot",
+        "LeadSquared"
+      ]
+    },
+    {
+      "key": "multi_pipeline",
+      "name": "Multiple pipelines (per program/product)",
+      "category": "pipeline",
+      "verdict": "v0.2",
+      "rationale": "Different programs have different stages.",
+      "effort": "M",
+      "personas": {
+        "agent": "Relevant stages only.",
+        "manager": "Per-program funnel.",
+        "marketing": "Per-program conversion."
+      },
+      "competitorsWithIt": [
+        "Zoho CRM",
+        "Freshsales (Freshworks)",
+        "HubSpot",
+        "Zoho Bigin",
+        "Salesforce"
+      ]
+    },
+    {
+      "key": "enrolment_objects",
+      "name": "Post-'Won' enrolment/payment/onboarding objects",
+      "category": "pipeline",
+      "verdict": "v0.2",
+      "rationale": "Use custom objects to track payment and cohort onboarding; don't build a university application portal.",
+      "effort": "M",
+      "personas": {
+        "agent": "Sees whether their learner actually paid and joined.",
+        "manager": "Accurate revenue per counsellor.",
+        "marketing": "True cost per enrolled learner."
+      },
+      "competitorsWithIt": [
+        "Meritto (formerly NoPaperForms)",
+        "Salesforce"
+      ]
+    },
+    {
+      "key": "click_to_whatsapp_call",
+      "name": "Tap-to-call (tel:) & click-to-WhatsApp (wa.me) links",
+      "category": "communication",
+      "verdict": "v0.1",
+      "rationale": "An hour of work that saves counsellors copy-pasting numbers hundreds of times a day.",
+      "effort": "S",
+      "personas": {
+        "agent": "Fastest path to contact.",
+        "manager": "Higher dials per hour.",
+        "marketing": "None."
+      },
+      "competitorsWithIt": [
+        "TeleCRM",
+        "Kylas",
+        "LeadSquared"
+      ]
+    },
+    {
+      "key": "cloud_telephony",
+      "name": "Cloud telephony integration (Exotel/Ozonetel/Knowlarity): click-to-call, auto call logs, recordings",
+      "category": "communication",
+      "verdict": "v0.2",
+      "rationale": "Calls are the job; one provider via webhooks gives call logs and recordings without building a phone stack.",
+      "effort": "M",
+      "personas": {
+        "agent": "No manual call logging.",
+        "manager": "Listen to recordings, true talk-time.",
+        "marketing": "Call outcomes by source."
+      },
+      "competitorsWithIt": [
+        "LeadSquared",
+        "Zoho CRM",
+        "Freshsales (Freshworks)",
+        "Vtiger",
+        "Superleap",
+        "Salesforce",
+        "TeleCRM"
+      ]
+    },
+    {
+      "key": "own_telephony",
+      "name": "Own telephony stack (SIP/SIM dialer/recording storage)",
+      "category": "communication",
+      "verdict": "dont",
+      "rationale": "Telecom regulation and carrier ops are a business in themselves; every leader integrates instead.",
+      "effort": "L",
+      "personas": {
+        "agent": "—",
+        "manager": "—",
+        "marketing": "—"
+      },
+      "competitorsWithIt": [
+        "TeleCRM"
+      ]
+    },
+    {
+      "key": "whatsapp_bsp",
+      "name": "WhatsApp BSP integration (2-way messages on timeline, templates)",
+      "category": "communication",
+      "verdict": "v0.2",
+      "rationale": "Plug in one BSP (WATI/Interakt/Gallabox) and show messages on the lead timeline; don't build an inbox.",
+      "effort": "M",
+      "personas": {
+        "agent": "Full conversation history in one place.",
+        "manager": "Sees response quality and speed.",
+        "marketing": "Template performance per stage."
+      },
+      "competitorsWithIt": [
+        "LeadSquared",
+        "Meritto (formerly NoPaperForms)",
+        "Kylas",
+        "TeleCRM",
+        "WATI",
+        "Interakt",
+        "Gallabox"
+      ]
+    },
+    {
+      "key": "round_robin",
+      "name": "Auto-assignment: round-robin within team + availability toggle + fallback owner",
+      "category": "distribution",
+      "verdict": "v0.1",
+      "rationale": "Speed-to-lead is the #1 lever in edtech (upGrad: 36h to 30 min); a manager can't hand-assign thousands of leads a day.",
+      "effort": "M",
+      "personas": {
+        "agent": "Fair, steady flow of fresh leads.",
+        "manager": "No manual assigning; even workloads.",
+        "marketing": "Every lead gets worked quickly."
+      },
+      "competitorsWithIt": [
+        "LeadSquared",
+        "Meritto (formerly NoPaperForms)",
+        "Superleap",
+        "TeleCRM",
+        "Zoho CRM",
+        "Freshsales (Freshworks)",
+        "HubSpot"
+      ]
+    },
+    {
+      "key": "advanced_routing",
+      "name": "Weighted / capacity-capped / skill routing (language, program, performance)",
+      "category": "distribution",
+      "verdict": "v0.2",
+      "rationale": "Matches Hindi or Tamil speakers to leads and gives top performers more leads.",
+      "effort": "M",
+      "personas": {
+        "agent": "Leads they can actually convert.",
+        "manager": "Routing as a performance lever.",
+        "marketing": "Higher conversion per lead."
+      },
+      "competitorsWithIt": [
+        "LeadSquared",
+        "Meritto (formerly NoPaperForms)",
+        "Salesforce"
+      ]
+    },
+    {
+      "key": "first_touch_tat",
+      "name": "First-touch timestamp & response time (TAT)",
+      "category": "distribution",
+      "verdict": "v0.1",
+      "rationale": "Without it nobody can measure lead leakage.",
+      "effort": "S",
+      "personas": {
+        "agent": "Clear speed target.",
+        "manager": "TAT per agent and team.",
+        "marketing": "Ties speed to conversion by source."
+      },
+      "competitorsWithIt": [
+        "LeadSquared",
+        "Superleap"
+      ]
+    },
+    {
+      "key": "sla_reassign",
+      "name": "SLA auto-reassign of untouched leads",
+      "category": "distribution",
+      "verdict": "v0.2",
+      "rationale": "Stops leads rotting in an absent agent's queue.",
+      "effort": "M",
+      "personas": {
+        "agent": "Lost leads go to someone free.",
+        "manager": "Enforces SLA without policing.",
+        "marketing": "Less wasted ad spend."
+      },
+      "competitorsWithIt": [
+        "LeadSquared"
+      ]
+    },
+    {
+      "key": "tasks_ui",
+      "name": "Tasks UI & My Tasks",
+      "category": "productivity",
+      "verdict": "v0.2",
+      "rationale": "Already planned; the follow-up date covers v0.1.",
+      "effort": "M",
+      "personas": {
+        "agent": "Structured to-dos.",
+        "manager": "Assign tasks to agents.",
+        "marketing": "Little."
+      },
+      "competitorsWithIt": [
+        "LeadSquared",
+        "Zoho CRM",
+        "Freshsales (Freshworks)",
+        "HubSpot",
+        "Salesforce",
+        "Kylas",
+        "Zoho Bigin"
+      ]
+    },
+    {
+      "key": "bulk_actions",
+      "name": "Bulk reassign / stage change",
+      "category": "productivity",
+      "verdict": "v0.2",
+      "rationale": "Managers need it to rebalance work when agents are absent or leave.",
+      "effort": "M",
+      "personas": {
+        "agent": "Little.",
+        "manager": "Core rebalancing tool.",
+        "marketing": "Bulk tagging."
+      },
+      "competitorsWithIt": [
+        "LeadSquared",
+        "Zoho CRM",
+        "HubSpot",
+        "Salesforce",
+        "Freshsales (Freshworks)"
+      ]
+    },
+    {
+      "key": "global_search",
+      "name": "Fast global search incl. any phone format",
+      "category": "productivity",
+      "verdict": "v0.1",
+      "rationale": "Superleap users complain specifically about global lead search; make sure +91, 0-prefixed and spaced numbers all match.",
+      "effort": "S",
+      "personas": {
+        "agent": "Finds the caller instantly on inbound calls.",
+        "manager": "Quick lookups.",
+        "marketing": "Quick lookups."
+      },
+      "competitorsWithIt": [
+        "Zoho CRM",
+        "HubSpot",
+        "Salesforce",
+        "Freshsales (Freshworks)"
+      ]
+    },
+    {
+      "key": "notifications",
+      "name": "Real-time notifications (new lead, re-enquiry)",
+      "category": "productivity",
+      "verdict": "v0.2",
+      "rationale": "Counsellors shouldn't refresh to discover fresh leads.",
+      "effort": "M",
+      "personas": {
+        "agent": "Instant awareness.",
+        "manager": "Faster TAT.",
+        "marketing": "Faster TAT."
+      },
+      "competitorsWithIt": [
+        "LeadSquared",
+        "Meritto (formerly NoPaperForms)",
+        "Freshsales (Freshworks)",
+        "HubSpot"
+      ]
+    },
+    {
+      "key": "dashboards",
+      "name": "Dashboards (funnel, source, owner)",
+      "category": "analytics",
+      "verdict": "v0.2",
+      "rationale": "Already planned.",
+      "effort": "M",
+      "personas": {
+        "agent": "Own targets.",
+        "manager": "Daily team view.",
+        "marketing": "Funnel by source."
+      },
+      "competitorsWithIt": [
+        "LeadSquared",
+        "Zoho CRM",
+        "Freshsales (Freshworks)",
+        "HubSpot",
+        "Salesforce",
+        "Kylas",
+        "TeleCRM",
+        "Meritto (formerly NoPaperForms)"
+      ]
+    },
+    {
+      "key": "leaderboard",
+      "name": "Counsellor leaderboard & activity report",
+      "category": "analytics",
+      "verdict": "v0.2",
+      "rationale": "Indian sales floors run on daily calls, connects and conversions leaderboards.",
+      "effort": "M",
+      "personas": {
+        "agent": "Motivation and self-tracking.",
+        "manager": "Daily coaching tool.",
+        "marketing": "Little."
+      },
+      "competitorsWithIt": [
+        "TeleCRM",
+        "LeadSquared",
+        "Meritto (formerly NoPaperForms)"
+      ]
+    },
+    {
+      "key": "bi_access",
+      "name": "BI / warehouse access (read replica or scheduled export)",
+      "category": "analytics",
+      "verdict": "v0.2",
+      "rationale": "Give analysts SQL in Metabase/BigQuery instead of building a report builder.",
+      "effort": "S",
+      "personas": {
+        "agent": "None.",
+        "manager": "Custom reports on demand.",
+        "marketing": "Joins CRM with ad spend data."
+      },
+      "competitorsWithIt": [
+        "Salesforce",
+        "Zoho CRM"
+      ]
+    },
+    {
+      "key": "report_builder",
+      "name": "Drag-and-drop custom report builder",
+      "category": "analytics",
+      "verdict": "dont",
+      "rationale": "It's the most-complained-about module everywhere; a BI tool does it better.",
+      "effort": "L",
+      "personas": {
+        "agent": "—",
+        "manager": "—",
+        "marketing": "—"
+      },
+      "competitorsWithIt": [
+        "Zoho CRM",
+        "Salesforce",
+        "Superleap",
+        "HubSpot"
+      ]
+    },
+    {
+      "key": "rule_scoring",
+      "name": "Rule-based lead scoring",
+      "category": "marketing",
+      "verdict": "v0.2",
+      "rationale": "Helps counsellors call the best leads first; start with simple rules, not ML.",
+      "effort": "M",
+      "personas": {
+        "agent": "Prioritised call list.",
+        "manager": "Route hot leads to top performers.",
+        "marketing": "Defines a 'quality lead' with sales."
+      },
+      "competitorsWithIt": [
+        "Zoho CRM",
+        "Freshsales (Freshworks)",
+        "HubSpot",
+        "Salesforce"
+      ]
+    },
+    {
+      "key": "ml_scoring",
+      "name": "Predictive / ML lead scoring",
+      "category": "marketing",
+      "verdict": "later",
+      "rationale": "Needs months of clean outcome data first.",
+      "effort": "L",
+      "personas": {
+        "agent": "Better prioritisation.",
+        "manager": "Better routing.",
+        "marketing": "Better lookalike audiences."
+      },
+      "competitorsWithIt": [
+        "Freshsales (Freshworks)",
+        "Zoho CRM",
+        "Salesforce",
+        "HubSpot"
+      ]
+    },
+    {
+      "key": "segment_sync",
+      "name": "Segment sync to ad & messaging tools",
+      "category": "marketing",
+      "verdict": "later",
+      "rationale": "Remarketing to lost leads is valuable; do it via API/exports first.",
+      "effort": "M",
+      "personas": {
+        "agent": "None.",
+        "manager": "None.",
+        "marketing": "Retargeting and suppression lists."
+      },
+      "competitorsWithIt": [
+        "HubSpot",
+        "Meritto (formerly NoPaperForms)",
+        "Salesforce"
+      ]
+    },
+    {
+      "key": "campaign_engine",
+      "name": "In-CRM campaign / broadcast engine",
+      "category": "marketing",
+      "verdict": "dont",
+      "rationale": "WhatsApp BSPs and email tools do it better, and marketing broadcasts are expensive per message.",
+      "effort": "L",
+      "personas": {
+        "agent": "—",
+        "manager": "—",
+        "marketing": "Uses dedicated tools."
+      },
+      "competitorsWithIt": [
+        "LeadSquared",
+        "HubSpot",
+        "Meritto (formerly NoPaperForms)",
+        "Zoho CRM"
+      ]
+    },
+    {
+      "key": "payment_links",
+      "name": "Payment link (Razorpay/Cashfree) + payment webhook auto-marks Won",
+      "category": "payments",
+      "verdict": "v0.2",
+      "rationale": "For GrowthSchool, closing = payment; auto-marking Won removes manual errors and commission disputes.",
+      "effort": "M",
+      "personas": {
+        "agent": "Send link in one tap; credit is automatic.",
+        "manager": "Real revenue numbers.",
+        "marketing": "True ROAS."
+      },
+      "competitorsWithIt": [
+        "Meritto (formerly NoPaperForms)",
+        "Gallabox",
+        "Interakt",
+        "WATI"
+      ]
+    },
+    {
+      "key": "invoicing_emi",
+      "name": "Invoicing, GST, EMI/loan partner flows",
+      "category": "payments",
+      "verdict": "later",
+      "rationale": "Keep in finance tools and Razorpay; add EMI partner links later for higher-ticket programs.",
+      "effort": "L",
+      "personas": {
+        "agent": "—",
+        "manager": "—",
+        "marketing": "—"
+      },
+      "competitorsWithIt": [
+        "Meritto (formerly NoPaperForms)",
+        "Zoho CRM"
+      ]
+    },
+    {
+      "key": "ai_actor_audit",
+      "name": "AI-actor identity, scoped permissions & audit for MCP writes",
+      "category": "ai",
+      "verdict": "v0.1",
+      "rationale": "Every AI change must be traceable and limited like a junior agent's; cheap now, painful to retrofit.",
+      "effort": "S",
+      "personas": {
+        "agent": "Trusts that AI changes are visible.",
+        "manager": "Can review/undo AI actions.",
+        "marketing": "Safe AI enrichment."
+      },
+      "competitorsWithIt": [
+        "Superleap",
+        "Salesforce"
+      ]
+    },
+    {
+      "key": "ai_summaries",
+      "name": "AI call/chat summaries on timeline",
+      "category": "ai",
+      "verdict": "later",
+      "rationale": "Needs telephony recordings first; then off-the-shelf models via API/MCP.",
+      "effort": "M",
+      "personas": {
+        "agent": "No note-writing.",
+        "manager": "Faster call review.",
+        "marketing": "Voice-of-customer insights."
+      },
+      "competitorsWithIt": [
+        "Superleap",
+        "Freshsales (Freshworks)",
+        "Salesforce",
+        "Zoho CRM"
+      ]
+    },
+    {
+      "key": "ai_qualification",
+      "name": "AI qualification agents (WhatsApp/voice bots)",
+      "category": "ai",
+      "verdict": "later",
+      "rationale": "Buy or plug in via MCP/webhooks; don't build voice AI.",
+      "effort": "L",
+      "personas": {
+        "agent": "Only pre-qualified leads.",
+        "manager": "More capacity per counsellor.",
+        "marketing": "Lower cost per qualified lead."
+      },
+      "competitorsWithIt": [
+        "Superleap",
+        "Meritto (formerly NoPaperForms)"
+      ]
+    },
+    {
+      "key": "idempotency_ratelimit",
+      "name": "Idempotency keys & per-key rate limits",
+      "category": "platform",
+      "verdict": "v0.1",
+      "rationale": "Ad tools retry; duplicate leads from retries erode trust in the CRM.",
+      "effort": "S",
+      "personas": {
+        "agent": "No duplicate leads.",
+        "manager": "Clean counts.",
+        "marketing": "Clean counts."
+      },
+      "competitorsWithIt": [
+        "Salesforce",
+        "HubSpot"
+      ]
+    },
+    {
+      "key": "workflow_builder",
+      "name": "No-code workflow builder",
+      "category": "platform",
+      "verdict": "later",
+      "rationale": "Outbound webhooks + n8n / MCP agents cover it now; a builder is a product in itself.",
+      "effort": "L",
+      "personas": {
+        "agent": "—",
+        "manager": "Self-serve automations later.",
+        "marketing": "Self-serve automations later."
+      },
+      "competitorsWithIt": [
+        "LeadSquared",
+        "Zoho CRM",
+        "HubSpot",
+        "Salesforce",
+        "Freshsales (Freshworks)",
+        "Kylas"
+      ]
+    },
+    {
+      "key": "teams_scope",
+      "name": "Teams + team-scope visibility (own/team/all)",
+      "category": "admin",
+      "verdict": "v0.1",
+      "rationale": "Team leads must see their pod's leads but not everyone's; retrofitting scopes later is risky.",
+      "effort": "M",
+      "personas": {
+        "agent": "Unchanged (still own only).",
+        "manager": "Sees and manages own team.",
+        "marketing": "Unaffected (all-read)."
+      },
+      "competitorsWithIt": [
+        "LeadSquared",
+        "HubSpot",
+        "Freshsales (Freshworks)",
+        "Zoho CRM",
+        "Salesforce"
+      ]
+    },
+    {
+      "key": "export_control",
+      "name": "Export restricted to admin/manager + export audit",
+      "category": "admin",
+      "verdict": "v0.1",
+      "rationale": "Counsellors exporting the lead base to a competitor is a real risk in Indian edtech.",
+      "effort": "S",
+      "personas": {
+        "agent": "Can't bulk-export.",
+        "manager": "Controlled exports.",
+        "marketing": "Exports via approved path."
+      },
+      "competitorsWithIt": [
+        "LeadSquared",
+        "Salesforce",
+        "Zoho CRM"
+      ]
+    },
+    {
+      "key": "phone_masking",
+      "name": "Phone/email masking for agents (call without seeing number)",
+      "category": "admin",
+      "verdict": "v0.2",
+      "rationale": "Stops numbers being copied out; depends on telephony integration.",
+      "effort": "M",
+      "personas": {
+        "agent": "Calls via button; number hidden.",
+        "manager": "Data-leak protection.",
+        "marketing": "None."
+      },
+      "competitorsWithIt": [
+        "LeadSquared",
+        "Salesforce"
+      ]
+    },
+    {
+      "key": "sso",
+      "name": "Google Workspace SSO",
+      "category": "admin",
+      "verdict": "v0.2",
+      "rationale": "Already planned; instant offboarding when an agent leaves.",
+      "effort": "S",
+      "personas": {
+        "agent": "One-click login.",
+        "manager": "Instant access revocation.",
+        "marketing": "One-click login."
+      },
+      "competitorsWithIt": [
+        "Zoho CRM",
+        "HubSpot",
+        "Salesforce",
+        "Freshsales (Freshworks)"
+      ]
+    },
+    {
+      "key": "responsive_web",
+      "name": "Mobile-responsive web (list + record)",
+      "category": "mobile",
+      "verdict": "v0.2",
+      "rationale": "Counsellors and managers check leads on phones; a responsive web app is enough.",
+      "effort": "M",
+      "personas": {
+        "agent": "Work from phone.",
+        "manager": "Monitor on the go.",
+        "marketing": "Little."
+      },
+      "competitorsWithIt": [
+        "LeadSquared",
+        "Zoho CRM",
+        "Freshsales (Freshworks)",
+        "HubSpot",
+        "Salesforce",
+        "TeleCRM",
+        "Kylas"
+      ]
+    },
+    {
+      "key": "native_app_offline",
+      "name": "Native app with SIM call sync / offline / field check-in",
+      "category": "mobile",
+      "verdict": "dont",
+      "rationale": "GrowthSchool is online inside sales with no field reps; cloud telephony is cleaner than SIM sync.",
+      "effort": "L",
+      "personas": {
+        "agent": "—",
+        "manager": "—",
+        "marketing": "—"
+      },
+      "competitorsWithIt": [
+        "LeadSquared",
+        "TeleCRM",
+        "Kylas",
+        "Salesforce"
+      ]
+    }
+  ],
+  "personas": [
+    {
+      "key": "counsellor",
+      "name": "Counsellor / inside sales agent",
+      "jobToBeDone": "Contact assigned leads fast by call and WhatsApp, log outcomes, convert to paid enrolments.",
+      "needs": [
+        "Today's queue (new, due, overdue)",
+        "One-tap call & WhatsApp",
+        "Disposition + next follow-up in two clicks",
+        "Re-enquiry alerts",
+        "Fast phone search"
+      ],
+      "visibility": "own",
+      "howCompetitorsModelIt": "LeadSquared Sales User sees only owned leads and has no marketing functions; HubSpot 'Owned only'; Freshsales owned scope; Zoho lowest role in hierarchy; Salesforce private OWD."
+    },
+    {
+      "key": "team_lead",
+      "name": "Team lead",
+      "jobToBeDone": "Keep a pod of 8-15 counsellors productive; reassign stuck leads; coach on calls.",
+      "needs": [
+        "Team queue & TAT",
+        "Overdue follow-ups per agent",
+        "Bulk reassign",
+        "Call recordings",
+        "Leaderboard"
+      ],
+      "visibility": "team",
+      "howCompetitorsModelIt": "LeadSquared sales-group manager or reporting hierarchy; HubSpot 'Team only' (Pro+; union across multiple teams); Freshsales territory scope; Zoho mid-level role sees subordinates; Salesforce role hierarchy."
+    },
+    {
+      "key": "sales_manager",
+      "name": "Sales manager / head of sales",
+      "jobToBeDone": "Hit revenue targets across teams; tune routing and capacity.",
+      "needs": [
+        "Dashboards & funnel",
+        "Routing rules & capacity",
+        "Leaderboards",
+        "Loss reasons"
+      ],
+      "visibility": "all",
+      "howCompetitorsModelIt": "LeadSquared Sales Manager role; Zoho senior role; Salesforce manager role above teams; HubSpot 'All' records."
+    },
+    {
+      "key": "marketing",
+      "name": "Marketing",
+      "jobToBeDone": "Generate cheap, high-quality leads and prove source ROI.",
+      "needs": [
+        "UTM/source fields",
+        "Funnel by source/campaign",
+        "Lost-reason by source",
+        "Segment exports / audience sync",
+        "Consent flags"
+      ],
+      "visibility": "all",
+      "howCompetitorsModelIt": "LeadSquared Marketing User (campaigns, landing pages, no sales ownership); HubSpot marketing seat + contact tiers; Zoho custom profile."
+    },
+    {
+      "key": "ops_admissions",
+      "name": "Ops / admissions / onboarding",
+      "jobToBeDone": "Move paid learners into cohorts; handle documents, batch changes and refunds.",
+      "needs": [
+        "Post-Won enrolment objects",
+        "Payment status",
+        "Bulk updates",
+        "Notes/audit"
+      ],
+      "visibility": "all",
+      "howCompetitorsModelIt": "Meritto application manager / admissions roles; Salesforce Education Cloud profiles; elsewhere custom profiles."
+    },
+    {
+      "key": "finance",
+      "name": "Finance / payments",
+      "jobToBeDone": "Reconcile payments, EMI and refunds against enrolments.",
+      "needs": [
+        "Payment object",
+        "Read-only lead link",
+        "Export with audit"
+      ],
+      "visibility": "all",
+      "howCompetitorsModelIt": "Usually a custom profile with read-only CRM + payment module access (Zoho, Salesforce); Meritto Payment Cloud."
+    },
+    {
+      "key": "admin",
+      "name": "Admin",
+      "jobToBeDone": "Configure fields, stages, users, keys and integrations; keep data safe.",
+      "needs": [
+        "Full config",
+        "User & team management",
+        "API keys",
+        "Audit log"
+      ],
+      "visibility": "all",
+      "howCompetitorsModelIt": "Universal; Zoho Administrator profile overrides role; HubSpot Super Admin bypasses record restrictions; LeadSquared Admin manages permission templates."
+    },
+    {
+      "key": "leadership",
+      "name": "Read-only leadership",
+      "jobToBeDone": "See the business; change nothing.",
+      "needs": [
+        "Dashboards",
+        "Read access",
+        "Audited export"
+      ],
+      "visibility": "all",
+      "howCompetitorsModelIt": "Salesforce read-only profile; HubSpot view-only/ free seats; Zoho read-only profile."
+    },
+    {
+      "key": "partner",
+      "name": "External partner / affiliate",
+      "jobToBeDone": "Refer learners and track status and commissions.",
+      "needs": [
+        "Submit lead",
+        "See own submissions only",
+        "Masked contact details",
+        "Status updates"
+      ],
+      "visibility": "own",
+      "howCompetitorsModelIt": "Salesforce Experience Cloud partner portals; Meritto publisher panel; others unknown."
+    },
+    {
+      "key": "service_account",
+      "name": "API / service account (incl. AI agents)",
+      "jobToBeDone": "Machine integrations: ad forms, BSP, telephony, MCP agents.",
+      "needs": [
+        "Scoped API keys",
+        "Rate limits & idempotency",
+        "Distinct actor type in audit",
+        "Same RBAC as humans"
+      ],
+      "visibility": "team",
+      "howCompetitorsModelIt": "Salesforce integration users with profiles; HubSpot private apps (API calls without a user ID bypass record permissions, an anti-pattern); Superleap human-in-the-loop for AI agents. Forwa: configurable scope per key, default 'team' or narrower."
+    }
+  ],
+  "dontCopy": [
+    {
+      "item": "Bloated menus and module sprawl",
+      "why": "Complexity is the top review complaint for Zoho, Salesforce and LeadSquared; counsellors need about five verbs."
+    },
+    {
+      "item": "Per-seat / per-contact pricing logic and tier cliffs",
+      "why": "HubSpot's contact-tier auto-upgrades and mandatory onboarding fees are the trap we are escaping; never gate features by seat or record counts internally."
+    },
+    {
+      "item": "Building our own telephony stack",
+      "why": "Every leader integrates Exotel/Ozonetel/Ameyo; telecom regulation and carrier ops are not our business."
+    },
+    {
+      "item": "Own WhatsApp BSP / broadcast engine",
+      "why": "BSPs cost about ₹2-8k/month and Meta's per-message pricing punishes mass marketing."
+    },
+    {
+      "item": "Drag-and-drop report builder",
+      "why": "Users of Superleap and Zoho find it complicated; SQL/BI on a read replica is better and cheaper."
+    },
+    {
+      "item": "Salesforce-style five-layer sharing model",
+      "why": "OWD + roles + sharing rules + teams + territories is overkill; role x scope (own/team/all) + teams covers us."
+    },
+    {
+      "item": "Config that needs a consultant",
+      "why": "Salesforce and Zoho reviewers say small changes need a developer; ops must edit fields and stages in-app."
+    },
+    {
+      "item": "Field-sales features (geo check-in, offline)",
+      "why": "GrowthSchool sells online through inside sales; no field reps."
+    },
+    {
+      "item": "No-code workflow builder too early",
+      "why": "A product in itself; outbound webhooks plus n8n/MCP agents cover it."
+    },
+    {
+      "item": "Silent auto-merge of duplicates",
+      "why": "Conflicting keys must be flagged, and re-enquiries surfaced as signals, not swallowed."
+    },
+    {
+      "item": "API paths that bypass permissions",
+      "why": "HubSpot API calls without a user ID skip record permissions; every Forwa write must carry an actor and pass RBAC."
+    }
+  ],
+  "topTakeaways": [
+    "Speed-to-lead wins Indian edtech: build round-robin auto-assignment and a first-touch timestamp in v0.1 (upGrad cut TAT from 36h to 30 min with LeadSquared).",
+    "Integrate telephony and WhatsApp, never build them: every leader plugs into Exotel/Ozonetel/Ameyo and BSPs; ship a call/message activity model now and one provider each in v0.2.",
+    "Performance is a differentiator: LeadSquared, Meritto and Vtiger reviews all complain about slowness, so hold the p95 < 400ms at 1M leads bar.",
+    "Simplicity is a differentiator: complexity is the #1 complaint for Zoho, Salesforce and LeadSquared; keep counsellor screens to call, WhatsApp, disposition, follow-up, stage.",
+    "Add dispositions, next-follow-up date with Due/Overdue filters, and mandatory lost reason in v0.1: tiny effort, and they replace the Sheets columns counsellors depend on.",
+    "RBAC = role x scope (own/team/all) + teams in v0.1; add phone masking in v0.2; skip sharing rules and territories.",
+    "Lock down export to admin/manager and audit it in v0.1: lead-base leakage is a real Indian edtech risk.",
+    "For GrowthSchool, Won = paid: a Razorpay/Cashfree payment-link + webhook that auto-marks Won is the highest-value v0.2 integration; don't build Meritto's application portal.",
+    "Our MCP server is a real edge vs AI-native Superleap and Meritto Mio; make AI an audited, permissioned actor from day one.",
+    "Capture source/UTM and consent/opt-out fields now: marketing ROI depends on the first, DPDP duties (from ~May 2027) depend on the second."
+  ]
+}
