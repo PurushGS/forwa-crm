@@ -17,6 +17,8 @@ export type FieldDef = {
   isUnique: boolean;
   isSystem: boolean;
   showInTable: boolean;
+  /** Server-maintained (e.g. first_touch_at): callers cannot write it. */
+  readOnly: boolean;
   position: number;
 };
 
@@ -69,6 +71,7 @@ export async function listObjects(workspaceId: string): Promise<ObjectDef[]> {
         isUnique: f.isUnique,
         isSystem: f.isSystem,
         showInTable: f.showInTable,
+        readOnly: f.readOnly,
         position: f.position,
       })),
   }));
@@ -113,6 +116,8 @@ export const fieldInputSchema = z.object({
   showInTable: z.boolean().default(true),
   position: z.number().int().optional(),
 });
+/** System fields may also be read-only; admins cannot create or toggle that (see registerSystemFields). */
+export const systemFieldInputSchema = fieldInputSchema.extend({ readOnly: z.boolean().default(false) });
 export type FieldInput = z.input<typeof fieldInputSchema>;
 
 export const objectInputSchema = z.object({

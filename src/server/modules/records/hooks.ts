@@ -66,6 +66,8 @@ export type UpdateRow = {
 
 export type WrittenRecord = {
   id: string;
+  /** For created rows: the CreateRow.index it came from, so beforeCreate decisions can be matched up. */
+  index?: number;
   data: RecordData;
   ownerId: string | null;
   /** Present for updates; null for creates. */

@@ -188,6 +188,7 @@ async function insertMany(
   const lostIds = new Set(keyRows.filter((k) => !claimed.has(`${k.r}\u0000${k.f}\u0000${k.v}`)).map((k) => k.r));
   if (lostIds.size) await tx.delete(records).where(inArray(records.id, [...lostIds])); // cascades its claimed keys
   const lost = rows.filter((_, i) => lostIds.has(values[i].id));
+  const indexOf = new Map(values.map((v, i) => [v.id, rows[i].index]));
   values.splice(0, values.length, ...values.filter((v) => !lostIds.has(v.id)));
   if (!values.length) return { inserted: 0, lost, written: [] };
 
@@ -203,7 +204,7 @@ async function insertMany(
       data: { record: { id: v.id, objectKey: obj.key, data: v.data, ownerId: v.ownerId, createdAt: now.toISOString(), updatedAt: now.toISOString(), source: v.source } },
     });
   }
-  return { inserted: values.length, lost, written: values.map((v) => ({ id: v.id, data: v.data, ownerId: v.ownerId, before: null, changes: {} })) };
+  return { inserted: values.length, lost, written: values.map((v) => ({ id: v.id, index: indexOf.get(v.id), data: v.data, ownerId: v.ownerId, before: null, changes: {} })) };
 }
 
 async function updateMany(

@@ -188,7 +188,7 @@ export async function createRecord(actor: Actor, objectKey: string, input: Recor
       })
       .returning({ id: records.id });
     await claimKeys(tx, obj.id, row.id, extractKeys(obj, data));
-    const extra = await runAfterWrite(scope, { created: [{ id: row.id, data, ownerId, before: null, changes: {} }], updated: [] });
+    const extra = await runAfterWrite(scope, { created: [{ id: row.id, index: 0, data, ownerId, before: null, changes: {} }], updated: [] });
     await logActivities(tx, actor, [{ recordId: row.id, type: "created", payload: { source } }, ...extra.activities]);
     const record = await reload(tx, obj, row.id);
     // Same transaction as the write: an event exists if and only if the change committed.

@@ -68,6 +68,21 @@ export const assignmentState = pgTable("assignment_state", {
   updatedAt: updatedAt(),
 });
 
+export const ROUTING_SOURCES = ["ui", "api_key", "webhook", "import", "mcp"] as const;
+export type RoutingSource = (typeof ROUTING_SOURCES)[number];
+
+/** Lead routing: one rule per object (v0.1). Round-robins new owner-less records across a team. */
+export const routingRules = pgTable("routing_rules", {
+  objectId: uuid("object_id").primaryKey().references(() => objects.id, { onDelete: "cascade" }),
+  workspaceId: workspaceId(),
+  enabled: boolean("enabled").notNull().default(false),
+  teamId: uuid("team_id").references(() => teams.id, { onDelete: "set null" }),
+  fallbackOwnerId: uuid("fallback_owner_id").references(() => users.id, { onDelete: "set null" }),
+  applyToSources: text("apply_to_sources").array().$type<RoutingSource[]>().notNull().default(sql`ARRAY['ui','api_key','webhook','import','mcp']::text[]`),
+  onlyAvailable: boolean("only_available").notNull().default(true),
+  updatedAt: updatedAt(),
+});
+
 /** In-app notifications (bell). Written by modules via notifications/service notify(). */
 export const notifications = pgTable(
   "notifications",
@@ -156,6 +171,8 @@ export const fields = pgTable(
     isUnique: boolean("is_unique").notNull().default(false),
     isSystem: boolean("is_system").notNull().default(false),
     showInTable: boolean("show_in_table").notNull().default(true),
+    /** Written only by server code (system fields such as first_touch_at); user input for it is refused. */
+    readOnly: boolean("read_only").notNull().default(false),
     position: integer("position").notNull().default(0),
     createdAt: createdAt(),
   },
@@ -208,6 +225,7 @@ export const ACTIVITY_TYPES = [
   "updated",
   "stage_changed",
   "owner_changed",
+  "assigned",
   "note",
   "call",
   "email",

@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { apiKeyInputSchema } from "../modules/apikeys/service";
 import { markReadSchema } from "../modules/notifications/service";
+import { availabilitySchema, routingRuleInputSchema } from "../modules/routing/service";
 import { fieldInputSchema, fieldPatchSchema, objectInputSchema, type ObjectDef } from "../modules/metadata/service";
 import { taskInputSchema, taskPatchSchema } from "../modules/tasks/service";
 import { teamInputSchema, teamPatchSchema } from "../modules/teams/service";
@@ -11,11 +12,12 @@ import { outboundInputSchema, outboundPatchSchema } from "../modules/webhooks/ou
 
 type Schema = Record<string, unknown>;
 type Op = { summary: string; tag: string; body?: z.ZodType; status?: 200 | 201 | 204; query?: string[] };
-type Method = "get" | "post" | "patch" | "delete";
+type Method = "get" | "post" | "put" | "patch" | "delete";
 
 /** Schema, integration and workspace endpoints. Request bodies come from the same zod schemas the routes parse. */
 const OPS: Record<string, Partial<Record<Method, Op>>> = {
-  "/api/v1/me": { get: { tag: "Workspace", summary: "Current user, workspace and permissions" } },
+  "/api/v1/me": { get: { tag: "Workspace", summary: "Current user (with `available`), workspace and permissions" } },
+  "/api/v1/me/availability": { patch: { tag: "Workspace", summary: "Check in/out for lead routing: {available}", body: availabilitySchema } },
   "/api/v1/users": {
     get: { tag: "Workspace", summary: "List users" },
     post: { tag: "Workspace", summary: "Create a user (admin)", body: userInputSchema, status: 201 },
@@ -36,6 +38,10 @@ const OPS: Record<string, Partial<Record<Method, Op>>> = {
   "/api/v1/objects/{object}/fields/{fieldKey}": {
     patch: { tag: "Schema", summary: "Update a field; omitted properties are unchanged", body: fieldPatchSchema },
     delete: { tag: "Schema", summary: "Delete a field", status: 204 },
+  },
+  "/api/v1/objects/{object}/routing": {
+    get: { tag: "Schema", summary: "Lead routing rule for the object (admin); disabled default when none is stored" },
+    put: { tag: "Schema", summary: "Replace the routing rule (admin): enabled, teamId, fallbackOwnerId, applyToSources, onlyAvailable", body: routingRuleInputSchema },
   },
   "/api/v1/objects/{object}/views": {
     get: { tag: "Views", summary: "List saved views" },

@@ -144,6 +144,11 @@ export function normalizeData(obj: ObjectDef, input: RecordData, opts: Normalize
       if (opts.unknown === "reject") errors[key] = "is not a field on this object";
       continue;
     }
+    if (field.readOnly) {
+      // Maintained by the server; noisy sources (imports, webhooks) just drop it.
+      if (opts.unknown === "reject") errors[key] = "is read-only";
+      continue;
+    }
     if (isBlank(raw)) {
       out[key] = null;
       continue;

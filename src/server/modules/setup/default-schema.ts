@@ -7,11 +7,13 @@
  * runs for new workspaces (provisionWorkspace), from `pnpm db:upgrade` and so from seed.
  */
 import { and, eq, sql } from "drizzle-orm";
+import type { z } from "zod";
 import { db, type Tx } from "../../db/client";
 import { fields, objects } from "../../db/schema";
-import { fieldInputSchema, invalidateMetadata, type FieldInput } from "../metadata/service";
+import { invalidateMetadata, systemFieldInputSchema } from "../metadata/service";
 
-type FieldSet = { feature: string; objectKey: string; fields: ReturnType<typeof fieldInputSchema.parse>[] };
+type FieldSet = { feature: string; objectKey: string; fields: ReturnType<typeof systemFieldInputSchema.parse>[] };
+export type SystemFieldInput = z.input<typeof systemFieldInputSchema>;
 export type UpgradeStep = {
   /** Stable, unique id, e.g. "capture.backfill_enquiry_count". */
   name: string;
@@ -23,8 +25,8 @@ const fieldSets: FieldSet[] = [];
 const steps: UpgradeStep[] = [];
 
 /** Fields `feature` needs on `objectKey`. Skipped for workspaces without that object. */
-export function registerSystemFields(feature: string, objectKey: string, list: FieldInput[]) {
-  fieldSets.push({ feature, objectKey, fields: list.map((f) => fieldInputSchema.parse(f)) });
+export function registerSystemFields(feature: string, objectKey: string, list: SystemFieldInput[]) {
+  fieldSets.push({ feature, objectKey, fields: list.map((f) => systemFieldInputSchema.parse(f)) });
 }
 
 export function registerUpgradeStep(step: UpgradeStep) {
@@ -50,7 +52,7 @@ export async function ensureDefaultSchema(workspaceId: string): Promise<UpgradeR
       const missing = wanted.filter((f, i) => !existing.has(f.key) && wanted.findIndex((w) => w.key === f.key) === i);
       if (!missing.length) continue;
       await tx.insert(fields).values(
-        missing.map((f) => ({ workspaceId, objectId: obj.id, key: f.key, label: f.label, type: f.type, config: f.config, required: f.required, isUnique: f.isUnique, showInTable: f.showInTable, isSystem: true, position: f.position ?? position++ })),
+        missing.map((f) => ({ workspaceId, objectId: obj.id, key: f.key, label: f.label, type: f.type, config: f.config, required: f.required, isUnique: f.isUnique, showInTable: f.showInTable, readOnly: f.readOnly, isSystem: true, position: f.position ?? position++ })),
       );
       report.addedFields.push(...missing.map((f) => `${obj.key}.${f.key}`));
     }

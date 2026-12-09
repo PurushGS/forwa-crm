@@ -5,7 +5,9 @@ import { assertCan } from "../../auth/policy";
 import { db } from "../../db/client";
 import { activities } from "../../db/schema";
 import { enqueueEvents } from "../events/outbox";
+import { getObject } from "../metadata/service";
 import { getRecord } from "../records/service";
+import { recordInteraction } from "../routing/first-touch";
 import { logActivities } from "./log";
 
 export const MANUAL_ACTIVITY_TYPES = ["note", "call", "email", "whatsapp", "meeting"] as const;
@@ -43,6 +45,7 @@ export async function addActivity(actor: Actor, objectKey: string, recordId: str
     const [created] = await logActivities(tx, actor, [{ recordId, type: parsed.type, body: parsed.body, payload: parsed.payload }]);
     // Touch the record so "recently updated" sorting and sync consumers see the interaction.
     await tx.execute(sql`update records set updated_at = now() where id = ${recordId}`);
+    await recordInteraction(tx, actor, await getObject(actor.workspaceId, objectKey), recordId, parsed.type, created.createdAt);
     await enqueueEvents(tx, actor.workspaceId, [{ type: "activity.created", objectKey, data: { activity: serialize(created), recordId } }]);
     return created;
   });
