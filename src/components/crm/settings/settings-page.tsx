@@ -1,21 +1,24 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import { Code2, KeyRound, ListTree, Settings, Webhook } from "lucide-react";
+import { Code2, KeyRound, ListTree, Settings, ShieldCheck, Webhook } from "lucide-react";
 import { EmptyState, PageHeader, Tabs } from "@/components/ui";
 import { useApp } from "../app-context";
 import { ApiKeysSettings } from "./api-keys-settings";
+import { AuditSettings } from "./audit-settings";
 import { DeveloperSettings } from "./developer-settings";
 import { FieldsSettings } from "./fields-settings";
 import { WebhooksSettings } from "./webhooks-settings";
 
-type Tab = "fields" | "api-keys" | "webhooks" | "developer";
+type Tab = "fields" | "api-keys" | "webhooks" | "developer" | "audit";
 
 export function SettingsPage() {
   const { can } = useApp();
   const router = useRouter();
   const params = useSearchParams();
   const integrations = can("integrations.manage");
+  // Audit is admin-only (users.manage) on the server.
+  const audit = can("users.manage");
   const tabs: { value: Tab; label: string; icon: React.ReactNode }[] = [
     { value: "fields", label: "Fields", icon: <ListTree className="size-3.5" /> },
     ...(integrations
@@ -25,6 +28,7 @@ export function SettingsPage() {
           { value: "developer", label: "Developer", icon: <Code2 className="size-3.5" /> },
         ] as const)
       : []),
+    ...(audit ? ([{ value: "audit", label: "Audit", icon: <ShieldCheck className="size-3.5" /> }] as const) : []),
   ];
   const requested = params.get("tab") as Tab | null;
   const tab = tabs.some((t) => t.value === requested) ? (requested as Tab) : "fields";
@@ -41,7 +45,8 @@ export function SettingsPage() {
           {tab === "api-keys" && integrations && <ApiKeysSettings />}
           {tab === "webhooks" && integrations && <WebhooksSettings />}
           {tab === "developer" && integrations && <DeveloperSettings />}
-          {!integrations && tab !== "fields" && <EmptyState title="Admins only" />}
+          {tab === "audit" && audit && <AuditSettings />}
+          {!integrations && tab !== "fields" && tab !== "audit" && <EmptyState title="Admins only" />}
         </div>
       </div>
     </>

@@ -25,14 +25,14 @@ export function DeveloperSettings() {
   const mcpUrl = `${origin}/api/mcp`;
   const obj = objects[0]?.key ?? "lead";
 
-  const claudeCode = `claude mcp add --transport http forwa-crm ${mcpUrl} \\\n  --header "Authorization: Bearer <YOUR_API_KEY>"`;
+  const claudeCode = `claude mcp add --transport http forwa-crm ${mcpUrl} \\\n  --header "Authorization: Bearer <YOUR_AI_AGENT_KEY>"`;
   const desktop = JSON.stringify(
     {
       mcpServers: {
         "forwa-crm": {
           command: "npx",
           args: ["-y", "mcp-remote", mcpUrl, "--header", "Authorization:Bearer ${CRM_API_KEY}"],
-          env: { CRM_API_KEY: "<YOUR_API_KEY>" },
+          env: { CRM_API_KEY: "<YOUR_AI_AGENT_KEY>" },
         },
       },
     },
@@ -58,6 +58,11 @@ export function DeveloperSettings() {
         title="MCP server"
         body="Let Claude or any MCP client search, create and update records with an API key's permissions."
       >
+        <div className="rounded-lg border border-violet-200 bg-violet-50 px-3 py-2 text-[12.5px] text-violet-900 dark:border-violet-800 dark:bg-violet-900/30 dark:text-violet-200">
+          Create an <b>AI agent</b> key in the API keys tab for each agent. Its changes show on the timeline as <b>“AI · key name”</b>, every tool result
+          names it in <code className="font-mono">performedBy</code>, and it may write 1,000 records an hour by default (a 429 tells the agent when it hits the
+          limit). Change the budget per key if your agent needs more.
+        </div>
         <CopyField value={mcpUrl} />
         <div className="pt-1 text-[12px] font-medium text-fg-muted">Claude Code</div>
         <CodeBlock code={claudeCode} />

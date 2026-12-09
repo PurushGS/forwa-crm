@@ -1,7 +1,10 @@
 import type {
   Activity,
   ApiKey,
+  ApiKeyKind,
+  AuditEvent,
   CrmRecord,
+  ExportLog,
   FieldDef,
   ImportJob,
   InboundWebhook,
@@ -154,8 +157,15 @@ export const api = {
   },
   apiKeys: {
     list: () => request<ApiKey[]>("/api/v1/api-keys"),
-    create: (input: { name: string; role?: Role }) => request<ApiKey>("/api/v1/api-keys", { method: "POST", body: json(input) }),
+    create: (input: { name: string; role?: Role; kind?: ApiKeyKind; teamId?: string | null; writeBudgetPerHour?: number | null }) =>
+      request<ApiKey>("/api/v1/api-keys", { method: "POST", body: json(input) }),
+    update: (id: string, input: { name?: string; teamId?: string | null; writeBudgetPerHour?: number | null }) =>
+      request<ApiKey>(`/api/v1/api-keys/${id}`, { method: "PATCH", body: json(input) }),
     revoke: (id: string) => request<void>(`/api/v1/api-keys/${id}`, { method: "DELETE" }),
+  },
+  audit: {
+    exports: (params: { limit?: number; before?: string } = {}) => request<ExportLog[]>(`/api/v1/audit/exports${qs({ limit: params.limit, before: params.before })}`),
+    events: (params: { limit?: number } = {}) => request<AuditEvent[]>(`/api/v1/audit${qs({ limit: params.limit })}`),
   },
   inbound: {
     list: () => request<InboundWebhook[]>("/api/v1/webhooks/inbound"),

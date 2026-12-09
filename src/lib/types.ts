@@ -118,10 +118,14 @@ export type ActivityType =
   | "imported"
   | "deleted";
 
+export type ApiKeyKind = "user" | "ai_agent" | "integration";
+
 export type Activity = {
   id: string;
   type: ActivityType;
   actorLabel: string | null;
+  /** The API key's kind when the activity came through a key; "ai_agent" renders as an AI actor. */
+  actorKind?: ApiKeyKind | null;
   body: string | null;
   payload: Record<string, unknown>;
   createdAt: string;
@@ -152,11 +156,33 @@ export type ApiKey = {
   name: string;
   prefix: string;
   role: Role;
+  kind: ApiKeyKind;
+  teamId: string | null;
+  /** Record writes allowed per hour; null = unlimited. */
+  writeBudgetPerHour: number | null;
   lastUsedAt: string | null;
   revokedAt: string | null;
   createdAt: string;
   key?: string;
 };
+
+export type ExportLog = {
+  id: string;
+  actorId: string | null;
+  apiKeyId: string | null;
+  actorLabel: string;
+  via: string;
+  objectKey: string;
+  query: { q?: string | null; filters?: ViewFilter[]; viewId?: string | null; sort?: ViewSort | null };
+  format: string;
+  rowCount: number;
+  bytes: number;
+  status: "started" | "completed" | "cancelled" | "failed";
+  startedAt: string;
+  finishedAt: string | null;
+};
+
+export type AuditEvent = { type: "export" | "api_key.created" | "api_key.revoked"; at: string; actorLabel: string | null; summary: string; refId: string };
 
 export type InboundWebhook = {
   id: string;

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import {
   ArrowRight,
+  Bot,
   Download,
   FilePen,
   Mail,
@@ -206,10 +207,19 @@ export function Timeline({ object, recordId, canWrite }: { object: ObjectDef; re
               </span>
               <div className="min-w-0 flex-1 pt-1">
                 <div className="flex flex-wrap items-baseline gap-x-1.5 text-[13px]">
-                  <span className="inline-flex items-center gap-1.5 font-medium">
-                    {a.actorLabel && <Avatar name={a.actorLabel} size="xs" />}
-                    {a.actorLabel ?? "System"}
-                  </span>
+                  {a.actorKind === "ai_agent" ? (
+                    <span className="inline-flex items-center gap-1.5 font-medium text-violet-700 dark:text-violet-300" title="Done by an AI agent through its API key">
+                      <span className="flex size-4 items-center justify-center rounded-full bg-violet-100 dark:bg-violet-900/50">
+                        <Bot className="size-3" />
+                      </span>
+                      {a.actorLabel}
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1.5 font-medium">
+                      {a.actorLabel && <Avatar name={a.actorLabel} size="xs" />}
+                      {a.actorLabel ?? "System"}
+                    </span>
+                  )}
                   <span className="text-fg-muted">
                     <Summary a={a} object={object} />
                   </span>
