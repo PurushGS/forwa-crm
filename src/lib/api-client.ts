@@ -11,9 +11,12 @@ import type {
   ObjectDef,
   OutboundWebhook,
   Role,
+  RoleDef,
   Team,
   User,
+  View,
   ViewFilter,
+  ViewInput,
 } from "./types";
 
 export class ApiError extends Error {
@@ -90,8 +93,25 @@ export const api = {
   me: () => request<Me>("/api/v1/me"),
   users: {
     list: () => request<User[]>("/api/v1/users"),
-    create: (input: { name: string; email: string; role: Role; password: string }) =>
+    create: (input: { name: string; email: string; role: Role; password: string; teamId?: string | null }) =>
       request<User>("/api/v1/users", { method: "POST", body: json(input) }),
+    update: (id: string, input: { name?: string; role?: Role; teamId?: string | null; active?: boolean }) =>
+      request<User>(`/api/v1/users/${id}`, { method: "PATCH", body: json(input) }),
+  },
+  roles: {
+    list: () => request<RoleDef[]>("/api/v1/roles"),
+    create: (input: Omit<RoleDef, "isSystem">) => request<RoleDef>("/api/v1/roles", { method: "POST", body: json(input) }),
+    update: (key: string, input: Partial<Omit<RoleDef, "key" | "isSystem">>) =>
+      request<RoleDef>(`/api/v1/roles/${encodeURIComponent(key)}`, { method: "PATCH", body: json(input) }),
+    remove: (key: string) => request<void>(`/api/v1/roles/${encodeURIComponent(key)}`, { method: "DELETE" }),
+  },
+  views: {
+    list: (objectKey: string) => request<View[]>(`${obj(objectKey)}/views`),
+    /** Views assigned to my role or team, across objects. */
+    assigned: () => request<View[]>("/api/v1/views"),
+    create: (objectKey: string, input: ViewInput) => request<View>(`${obj(objectKey)}/views`, { method: "POST", body: json(input) }),
+    update: (id: string, input: Partial<ViewInput>) => request<View>(`/api/v1/views/${id}`, { method: "PATCH", body: json(input) }),
+    remove: (id: string) => request<void>(`/api/v1/views/${id}`, { method: "DELETE" }),
   },
   teams: {
     list: () => request<Team[]>("/api/v1/teams"),

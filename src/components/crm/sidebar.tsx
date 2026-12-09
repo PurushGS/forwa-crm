@@ -3,9 +3,10 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { LogOut, Moon, Settings, Sun, Upload } from "lucide-react";
+import { Eye, Lock, LogOut, Moon, Settings, Sun, Upload } from "lucide-react";
 import { Avatar, MenuItem, MenuLabel, MenuSeparator, Popover } from "@/components/ui";
 import { api } from "@/lib/api-client";
+import { useApi } from "@/lib/use-api";
 import { cn } from "@/lib/utils";
 import { useApp } from "./app-context";
 import { NotificationsBell } from "./notifications-bell";
@@ -45,6 +46,7 @@ export function Sidebar() {
   const pathname = usePathname();
   const router = useRouter();
   const { dark, toggle } = useTheme();
+  const assigned = useApi("views:assigned", () => api.views.assigned().then((r) => r.data));
 
   const logout = async () => {
     await api.auth.logout().catch(() => {});
@@ -73,6 +75,18 @@ export function Sidebar() {
             );
           })}
         </div>
+        {!!assigned.data?.length && (
+          <>
+            <div className="px-2.5 pt-5 pb-1.5 text-[11px] font-medium text-fg-subtle">Assigned views</div>
+            <div className="space-y-0.5">
+              {assigned.data.map((v) => (
+                <NavLink key={v.id} href={`/o/${v.objectKey}?view=${v.id}`} icon={v.locked ? <Lock className="size-4" /> : <Eye className="size-4" />}>
+                  {v.name}
+                </NavLink>
+              ))}
+            </div>
+          </>
+        )}
         {can("records.import") && (
           <>
             <div className="px-2.5 pt-5 pb-1.5 text-[11px] font-medium text-fg-subtle">Data</div>

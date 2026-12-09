@@ -15,6 +15,7 @@ import { DataTable } from "./data-table";
 import { FilterBar } from "./filter-builder";
 import { parseSort } from "./query";
 import { CreateRecordDrawer } from "./record-form";
+import { LockedBadge, ViewsBar } from "./views-bar";
 
 const PAGE_SIZES = [25, 50, 100];
 
@@ -49,6 +50,7 @@ export function RecordListPage({ objectKey }: { objectKey: string }) {
   const sort = parseSort(params.get("sort"));
   const page = Math.max(1, Number(params.get("page")) || 1);
   const pageSize = PAGE_SIZES.includes(Number(params.get("pageSize"))) ? Number(params.get("pageSize")) : 50;
+  const viewId = params.get("view");
 
   const setParams = (patch: Record<string, string | null>) => {
     const next = new URLSearchParams(params.toString());
@@ -86,8 +88,8 @@ export function RecordListPage({ objectKey }: { objectKey: string }) {
   }, [can]);
 
   const sortParam = sort ? `${sort.field}:${sort.dir}` : undefined;
-  const listKey = object ? `records:${objectKey}:list:${JSON.stringify({ q, filters, sortParam, page, pageSize })}` : null;
-  const list = useApi(listKey, () => api.records.list(objectKey, { q, filters, sort: sortParam, page, pageSize }));
+  const listKey = object ? `records:${objectKey}:list:${JSON.stringify({ q, filters, sortParam, page, pageSize, viewId })}` : null;
+  const list = useApi(listKey, () => api.records.list(objectKey, { q, filters, sort: sortParam, page, pageSize, viewId: viewId ?? undefined }));
 
   if (!object) {
     return objects.length ? (
@@ -108,7 +110,7 @@ export function RecordListPage({ objectKey }: { objectKey: string }) {
   const pages = Math.max(1, Math.ceil(total / pageSize));
   const from = total === 0 ? 0 : (page - 1) * pageSize + 1;
   const to = Math.min(total, page * pageSize);
-  const filtered = filters.length > 0 || !!q;
+  const filtered = filters.length > 0 || !!q || !!viewId;
 
   return (
     <>
@@ -126,7 +128,7 @@ export function RecordListPage({ objectKey }: { objectKey: string }) {
               </Link>
             )}
             {can("records.export") && (
-              <a href={api.objects.exportUrl(object.key, { q, filters })} download>
+              <a href={api.objects.exportUrl(object.key, { q, filters, viewId: viewId ?? undefined })} download>
                 <Button size="sm" variant="ghost">
                   <Download className="size-3.5" />
                   <span className="hidden sm:inline">Export</span>
@@ -143,6 +145,7 @@ export function RecordListPage({ objectKey }: { objectKey: string }) {
         }
       >
         <span className="text-[13px] text-fg-subtle tabular-nums">{list.data ? formatTotal(total, estimated) : ""}</span>
+        <LockedBadge locked={list.data?.meta?.locked} />
       </PageHeader>
 
       <div className="flex flex-wrap items-center gap-2 border-b border-border px-5 py-2.5">
@@ -151,6 +154,7 @@ export function RecordListPage({ objectKey }: { objectKey: string }) {
           <Input ref={searchRef} value={search} onChange={(e) => setSearch(e.target.value)} placeholder={`Search ${object.pluralLabel.toLowerCase()}`} className="h-7 pr-8 pl-8" />
           {!search && <Kbd className="absolute top-1/2 right-1.5 -translate-y-1/2">/</Kbd>}
         </div>
+        <ViewsBar objectKey={object.key} viewId={viewId} filters={filters} sort={sort} onSelect={(id) => setParams({ view: id, page: null })} />
         <FilterBar object={object} filters={filters} onChange={(f) => setParams({ filters: f.length ? JSON.stringify(f) : null, page: null })} />
       </div>
 
@@ -178,7 +182,7 @@ export function RecordListPage({ objectKey }: { objectKey: string }) {
                   size="sm"
                   onClick={() => {
                     setSearch("");
-                    setParams({ q: null, filters: null, page: null });
+                    setParams({ q: null, filters: null, view: null, page: null });
                   }}
                 >
                   Clear filters

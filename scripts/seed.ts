@@ -54,12 +54,16 @@ async function main() {
       { name: "Ravi Agent", email: "agent1@forwa.dev", role: "agent", password: "password123" },
       { name: "Sana Agent", email: "agent2@forwa.dev", role: "agent", password: "password123" },
       { name: "Maya Marketing", email: "marketing@forwa.dev", role: "marketing", password: "password123" },
+      { name: "Tara Team Lead", email: "lead@forwa.dev", role: "team_lead", password: "password123" },
     ],
   });
   const byEmail = (e: string) => users.find((u) => u.email === e)!;
   const admin = byEmail("admin@forwa.dev");
   const actorFor = (u: (typeof users)[number]) => ({ workspaceId: workspace.id, userId: u.id, role: u.role, label: u.name, via: "session" as const });
   const adminActor = actorFor(admin);
+  // F1: Tara leads "North" (Ravi + Tara), so her team scope covers Ravi's leads but not Sana's.
+  const { createTeam } = await import("../src/server/modules/teams/service");
+  await createTeam(adminActor, { name: "North", leadUserId: byEmail("lead@forwa.dev").id, memberIds: [byEmail("lead@forwa.dev").id, byEmail("agent1@forwa.dev").id] });
   const owners = [byEmail("agent1@forwa.dev").id, byEmail("agent2@forwa.dev").id, byEmail("manager@forwa.dev").id, null];
 
   const leads = Array.from({ length: 2000 }, (_, i) => {
@@ -114,7 +118,7 @@ async function main() {
 
   console.log(`seeded workspace ${workspace.slug}: ${users.length} users, ${created} leads in ${Date.now() - t0}ms`);
   console.log(`inbound webhook: ${hook.url}`);
-  console.log("login: admin@forwa.dev / password123 (also manager@, agent1@, agent2@, marketing@)");
+  console.log("login: admin@forwa.dev / password123 (also manager@, agent1@, agent2@, marketing@, lead@)");
   await pg.end();
 }
 

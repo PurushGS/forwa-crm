@@ -1,6 +1,24 @@
 // Mirrors docs/CONTRACT.md. The UI depends only on these shapes, never on server modules.
 
-export type Role = "admin" | "manager" | "agent" | "marketing";
+/** A role key: a built-in (admin, manager, agent, marketing, team_lead, ops, finance, leadership) or a custom role. */
+export type Role = "admin" | "manager" | "agent" | "marketing" | "team_lead" | "ops" | "finance" | "leadership" | (string & {});
+export type RecordScope = "own" | "team" | "all";
+
+export const PERMISSIONS = [
+  "records.write",
+  "records.delete",
+  "records.import",
+  "records.export",
+  "records.reassign",
+  "schema.manage",
+  "users.manage",
+  "integrations.manage",
+  "views.manage_shared",
+  "audit.read",
+] as const;
+export type Permission = (typeof PERMISSIONS)[number];
+
+export type RoleDef = { key: string; name: string; permissions: Permission[]; recordScope: RecordScope; isSystem: boolean };
 
 export type FieldType =
   | "text"
@@ -72,6 +90,7 @@ export type Me = {
   user: User;
   workspace: { id: string; name: string };
   permissions: string[];
+  scope?: RecordScope;
 };
 
 export type CrmRecord = {
@@ -101,6 +120,23 @@ export type FilterOp =
 
 export type ViewFilter = { field: string; op: FilterOp; value?: unknown };
 export type ViewSort = { field: string; dir: "asc" | "desc" };
+
+export type View = {
+  id: string;
+  objectKey: string;
+  name: string;
+  layout: "table" | "board";
+  filters: ViewFilter[];
+  sort: ViewSort | null;
+  columns: string[] | null;
+  shared: boolean;
+  ownerId: string | null;
+  assignedRoleKeys: string[];
+  assignedTeamIds: string[];
+  locked: boolean;
+  createdAt: string;
+};
+export type ViewInput = Partial<Omit<View, "id" | "objectKey" | "ownerId" | "createdAt">> & { name: string };
 
 
 export type ActivityType =
@@ -195,4 +231,5 @@ export const EVENT_TYPES = [
 ] as const;
 
 /** `totalIsEstimate`: the server stopped counting at 10,000 and `total` is the planner estimate. */
-export type ListMeta = { page: number; pageSize: number; total: number; totalIsEstimate?: boolean };
+/** `locked`: locked views constraining the caller on this object (the list is filtered by them). */
+export type ListMeta = { page: number; pageSize: number; total: number; totalIsEstimate?: boolean; locked?: { id: string; name: string }[] };

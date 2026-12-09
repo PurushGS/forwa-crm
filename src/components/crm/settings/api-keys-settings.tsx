@@ -10,6 +10,7 @@ import { errorMessage, formatDateTime, timeAgo } from "@/lib/utils";
 
 export function ApiKeysSettings() {
   const { data, loading, reload } = useApi("api-keys", () => api.apiKeys.list().then((r) => r.data));
+  const roles = useApi("roles", () => api.roles.list().then((r) => r.data));
   const [creating, setCreating] = useState(false);
   const [name, setName] = useState("");
   const [role, setRole] = useState<Role>("admin");
@@ -101,9 +102,11 @@ export function ApiKeysSettings() {
           </Field>
           <Field label="Acts as role" hint="Limits what the key can do">
             <Select value={role} onChange={(e) => setRole(e.target.value as Role)}>
-              <option value="admin">Admin — full access</option>
-              <option value="manager">Manager — all records, no settings</option>
-              <option value="marketing">Marketing — read, write, import, export</option>
+              {(roles.data ?? [{ key: "admin", name: "Admin" }]).map((r) => (
+                <option key={r.key} value={r.key}>
+                  {r.name}
+                </option>
+              ))}
             </Select>
           </Field>
         </form>
