@@ -101,3 +101,14 @@ For each branch:
 ## Known noise
 
 - `pnpm build` prints `[api] unhandled error … needs to bail out of prerendering` for GET routes that read headers (`/me`, `/imports`, `/search`, `/openapi.json`, `/notifications`). This predates v0.1.1. The routes are dynamic (`ƒ`) and the build exits 0. The fix is for `withApi` to rethrow Next's prerender-bailout errors instead of logging them. That fix isn't done yet, so don't treat these lines as a regression.
+
+## ⏸ PAUSED — 2026-12-10 (user request)
+| Workstream | Branch / worktree | State at pause |
+|---|---|---|
+| A access | `feat/access` · `../crm-access` | **Done**, all gates green (154 tests). Ready to merge. |
+| B governance | `feat/governance` · `../crm-governance` | **Done**, all gates green (141 tests). Ready to merge. |
+| C routing | `feat/routing` · `../crm-routing` | Paused mid-build → WIP commit; see `docs/v0.1.1/progress/routing.md` in that worktree. |
+| D sales-flow | `feat/sales-flow` · `../crm-sales-flow` | Paused mid-build → WIP commit; see `docs/v0.1.1/progress/sales-flow.md` there. |
+| E capture | `feat/capture` · `../crm-capture` | Paused mid-build → WIP commit; see `docs/v0.1.1/progress/capture.md` there. Stash-incident backup: dangling commit `23a084b`. |
+
+**To resume (any LLM):** finish C, D, E from their progress files (each in its own worktree, own DBs `forwa_crm_<slug>`, ports 3303–3305; never `git stash`). Then merge into `main` in order A → B → C → D → E, renumbering migrations, and run the gates + Codex e2e (`docs/qa/`). Integration follow-ups: set `teamId: key.teamId` in `resolveActor` (B↔A), switch audit endpoints to `audit.read` and large-export recipients to `usersWithPermission` (B↔A), and port any `buildWhere`/`records.read_all` callers in C/D/E to A's `recordAccess`/`scopeOf`.
