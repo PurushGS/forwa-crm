@@ -7,7 +7,9 @@ import { AppError } from "../../lib/errors";
 import { uuidv7 } from "../../lib/ids";
 import { logActivities, type NewActivity } from "../activities/log";
 import { enqueueEvents, type DomainEvent } from "../events/outbox";
-import { getObject, type ObjectDef } from "../metadata/service";
+import { getObject } from "../metadata/service";
+import { runAfterWrite, runBeforeCreate, runBeforeUpdate, type CreateRow, type HookScope, type UpdateRow, type WrittenRecord } from "./hooks";
+import "./hooks.registry";
 import { extractKeys, findByKeys, keyId } from "./keys";
 import { buildSearchText, diffData, mergeData, normalizeData, stageField, type RecordData } from "./values";
 
@@ -96,7 +98,8 @@ export async function bulkWrite(actor: Actor, objectKey: string, items: BulkItem
       else creates.push(p);
     }
 
-    const { inserted, lost } = await insertMany(tx, actor, obj, creates, opts, events, fail);
+    const scope: HookScope = { actor, obj, tx, source: opts.source, upsert: opts.mode === "upsert", onReject: (i, e) => fail(i, e.message) };
+    const { inserted, lost, written: created } = await insertMany(tx, scope, creates, opts, events, fail);
     // Rows whose keys were claimed by a concurrent writer after our lookup become updates of the winner.
     if (lost.length) {
       const winners = await findByKeys(tx, obj.id, lost.flatMap((p) => p.keys));
@@ -107,8 +110,11 @@ export async function bulkWrite(actor: Actor, objectKey: string, items: BulkItem
       }
     }
     result.created = inserted;
-    result.updated = await updateMany(tx, actor, obj, updates, events, fail, reassign);
-    await enqueueEvents(tx, actor.workspaceId, events);
+    const { matched, written: updated } = await updateMany(tx, scope, updates, events, fail, reassign);
+    result.updated = matched;
+    const extra = await runAfterWrite(scope, { created, updated });
+    await logActivities(tx, actor, extra.activities);
+    await enqueueEvents(tx, actor.workspaceId, [...events, ...extra.events]);
   });
 
   return { ...result, failed: errors.length, errors: errors.sort((a, b) => a.index - b.index) };
@@ -136,30 +142,39 @@ async function insertKeys(tx: Tx, objectId: string, rows: { f: string; v: string
  */
 async function insertMany(
   tx: Tx,
-  actor: Actor,
-  obj: ObjectDef,
+  scope: HookScope,
   creates: Prepared[],
   opts: BulkOptions,
   events: DomainEvent[],
   fail: (i: number, e: string) => void,
-): Promise<{ inserted: number; lost: Prepared[] }> {
+): Promise<{ inserted: number; lost: Prepared[]; written: WrittenRecord[] }> {
+  const { actor, obj } = scope;
   const required = obj.fields.filter((f) => f.required);
-  const rows = creates.filter((p) => {
+  const valid = creates.filter((p) => {
     const missing = required.find((f) => p.data[f.key] == null);
     if (missing) fail(p.index, `${missing.key} is required`);
     return !missing;
   });
-  if (!rows.length) return { inserted: 0, lost: [] };
+  if (!valid.length) return { inserted: 0, lost: [], written: [] };
   const reassign = can(actor, "records.reassign");
+  // Hooks mutate copies: a row that later loses a key race is re-routed as an update of the original input.
+  const drafts = await runBeforeCreate(
+    scope,
+    valid.map((p): CreateRow => ({ index: p.index, data: mergeData({}, p.data), ownerId: !reassign ? actor.userId : p.ownerId === undefined ? actor.userId : p.ownerId, requestedOwnerId: p.ownerId })),
+  );
+  const draftOf = new Map(drafts.map((d) => [d.index, d]));
+  const rows = valid.filter((p) => draftOf.has(p.index));
+  if (!rows.length) return { inserted: 0, lost: [], written: [] };
   const now = new Date();
   const values = rows.map((p) => {
-    const data = mergeData({}, p.data);
+    const draft = draftOf.get(p.index)!;
+    const data = mergeData({}, draft.data);
     return {
       id: uuidv7(),
       workspaceId: actor.workspaceId,
       objectId: obj.id,
       data,
-      ownerId: !reassign ? actor.userId : p.ownerId === undefined ? actor.userId : p.ownerId,
+      ownerId: draft.ownerId,
       searchText: buildSearchText(obj, data),
       createdBy: actor.userId,
       source: opts.source,
@@ -174,7 +189,7 @@ async function insertMany(
   if (lostIds.size) await tx.delete(records).where(inArray(records.id, [...lostIds])); // cascades its claimed keys
   const lost = rows.filter((_, i) => lostIds.has(values[i].id));
   values.splice(0, values.length, ...values.filter((v) => !lostIds.has(v.id)));
-  if (!values.length) return { inserted: 0, lost };
+  if (!values.length) return { inserted: 0, lost, written: [] };
 
   await logActivities(
     tx,
@@ -188,19 +203,19 @@ async function insertMany(
       data: { record: { id: v.id, objectKey: obj.key, data: v.data, ownerId: v.ownerId, createdAt: now.toISOString(), updatedAt: now.toISOString(), source: v.source } },
     });
   }
-  return { inserted: values.length, lost };
+  return { inserted: values.length, lost, written: values.map((v) => ({ id: v.id, data: v.data, ownerId: v.ownerId, before: null, changes: {} })) };
 }
 
 async function updateMany(
   tx: Tx,
-  actor: Actor,
-  obj: ObjectDef,
+  scope: HookScope,
   updates: Map<string, Prepared>,
   events: DomainEvent[],
   fail: (i: number, e: string) => void,
   reassign: boolean,
-): Promise<number> {
-  if (!updates.size) return 0;
+): Promise<{ matched: number; written: WrittenRecord[] }> {
+  const { actor, obj } = scope;
+  if (!updates.size) return { matched: 0, written: [] };
   const ids = [...updates.keys()];
   const current = await tx
     .select({ id: records.id, data: records.data, ownerId: records.ownerId })
@@ -208,8 +223,9 @@ async function updateMany(
     .where(and(inArray(records.id, ids), sql`deleted_at is null`))
     .for("update");
 
-  type Candidate = { row: (typeof current)[number]; p: Prepared; next: RecordData; changes: ReturnType<typeof diffData>; ownerChanged: boolean };
-  const candidates: Candidate[] = [];
+  type Row = (typeof current)[number];
+  const drafts: UpdateRow[] = [];
+  const rowOf = new Map<number, Row>();
   for (const row of current) {
     const p = updates.get(row.id)!;
     if (!can(actor, "records.read_all") && row.ownerId !== actor.userId) {
@@ -217,25 +233,47 @@ async function updateMany(
       updates.delete(row.id);
       continue;
     }
-    const next = mergeData(row.data, p.data);
+    rowOf.set(p.index, row);
+    drafts.push({
+      index: p.index,
+      id: row.id,
+      current: { data: row.data, ownerId: row.ownerId },
+      patch: p.data,
+      data: mergeData(row.data, p.data),
+      ownerId: reassign && p.ownerId !== undefined ? (p.ownerId ?? null) : row.ownerId,
+      requestedOwnerId: p.ownerId,
+    });
+  }
+  const live = new Set((await runBeforeUpdate(scope, drafts)).map((d) => d.index));
+  for (const d of drafts) if (!live.has(d.index)) updates.delete(d.id);
+
+  type Candidate = { row: Row; p: Prepared; next: RecordData; changes: ReturnType<typeof diffData>; ownerChanged: boolean; owner: string | null };
+  const candidates: Candidate[] = [];
+  const unchanged: WrittenRecord[] = [];
+  for (const d of drafts.filter((x) => live.has(x.index))) {
+    const row = rowOf.get(d.index)!;
+    const next = mergeData({}, d.data);
     const changes = diffData(row.data, next);
-    const ownerChanged = reassign && p.ownerId !== undefined && p.ownerId !== row.ownerId;
-    if (Object.keys(changes).length || ownerChanged) candidates.push({ row, p, next, changes, ownerChanged });
+    const ownerChanged = d.ownerId !== row.ownerId;
+    if (Object.keys(changes).length || ownerChanged) candidates.push({ row, p: updates.get(row.id)!, next, changes, ownerChanged, owner: d.ownerId });
+    else unchanged.push({ id: row.id, data: row.data, ownerId: row.ownerId, before: { data: row.data, ownerId: row.ownerId }, changes: {} });
   }
 
   // A key an update would add may already belong to another record: report per row, never steal it.
   const keyOwners = await findByKeys(tx, obj.id, candidates.flatMap((c) => extractKeys(obj, c.next)));
   const stageKey = stageField(obj)?.key;
   const changed: { id: string; data: RecordData; st: string; owner: string | null }[] = [];
+  const written: WrittenRecord[] = [...unchanged];
   const activities: NewActivity[] = [];
-  for (const { row, p, next, changes, ownerChanged } of candidates) {
+  for (const { row, p, next, changes, ownerChanged, owner } of candidates) {
     const clash = extractKeys(obj, next).find((k) => (keyOwners.get(keyId(k)) ?? row.id) !== row.id);
     if (clash) {
       fail(p.index, `A record with ${clash.fieldKey} '${clash.value}' already exists`);
       updates.delete(row.id);
       continue;
     }
-    changed.push({ id: row.id, data: next, st: buildSearchText(obj, next), owner: ownerChanged ? (p.ownerId ?? null) : row.ownerId });
+    changed.push({ id: row.id, data: next, st: buildSearchText(obj, next), owner });
+    written.push({ id: row.id, data: next, ownerId: owner, before: { data: row.data, ownerId: row.ownerId }, changes });
 
     const { [stageKey ?? ""]: stageChange, ...fieldChanges } = changes;
     if (Object.keys(fieldChanges).length) activities.push({ recordId: row.id, type: "updated", payload: { changes: fieldChanges } });
@@ -243,13 +281,13 @@ async function updateMany(
       activities.push({ recordId: row.id, type: "stage_changed", payload: { field: stageKey, ...stageChange } });
       events.push({ type: "record.stage_changed", objectKey: obj.key, data: { recordId: row.id, ...stageChange } });
     }
-    if (ownerChanged) activities.push({ recordId: row.id, type: "owner_changed", payload: { from: row.ownerId, to: p.ownerId ?? null } });
+    if (ownerChanged) activities.push({ recordId: row.id, type: "owner_changed", payload: { from: row.ownerId, to: owner } });
     events.push({ type: "record.updated", objectKey: obj.key, data: { recordId: row.id, changes, record: { id: row.id, objectKey: obj.key, data: next } } });
   }
 
   // Matched rows count as updated even when nothing changed (idempotent re-imports).
   const matched = current.length - (ids.length - updates.size);
-  if (!changed.length) return matched;
+  if (!changed.length) return { matched, written };
 
   await tx.execute(sql`
     update records r set data = v.data, search_text = v.st, owner_id = v.owner, updated_at = now()
@@ -267,5 +305,5 @@ async function updateMany(
     if (claimed.size !== keyRows.length) throw new AppError("conflict", "A concurrent write claimed a unique value; retry the batch");
   }
   await logActivities(tx, actor, activities);
-  return matched;
+  return { matched, written };
 }

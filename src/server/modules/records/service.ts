@@ -10,6 +10,8 @@ import { enqueueEvents, type DomainEvent } from "../events/outbox";
 import { getObject, type ObjectDef } from "../metadata/service";
 import { getView } from "../views/service";
 import { buildOrder, buildWhere, type ListQuery } from "./filters";
+import { runAfterWrite, runBeforeCreate, runBeforeUpdate, type CreateRow, type HookScope, type UpdateRow } from "./hooks";
+import "./hooks.registry";
 import { claimKeys, extractKeys, findByKeys, releaseKeys, syncKeys } from "./keys";
 import { buildSearchText, diffData, mergeData, normalizeData, stageField, type NormalizeOptions, type RecordData } from "./values";
 
@@ -56,7 +58,12 @@ export const recordInputSchema = z.object({
 });
 export type RecordInput = z.input<typeof recordInputSchema>;
 
-export type WriteOptions = { source?: string; unknown?: NormalizeOptions["unknown"] };
+export type WriteOptions = {
+  source?: string;
+  unknown?: NormalizeOptions["unknown"];
+  /** Set by upsertRecord so hooks can tell a re-submission from a direct edit. */
+  upsert?: boolean;
+};
 
 // ---------- reads ----------
 
@@ -157,11 +164,17 @@ export async function createRecord(actor: Actor, objectKey: string, input: Recor
   assertCan(actor, "records.write");
   const obj = await getObject(actor.workspaceId, objectKey);
   const parsed = recordInputSchema.parse(input);
-  const data = mergeData({}, normalizeData(obj, parsed.data, { unknown: opts.unknown ?? "reject", requireAll: true }));
-  const ownerId = defaultOwner(actor, parsed.ownerId);
-  await assertOwnerAssignable(actor, [ownerId]);
+  const normalized = mergeData({}, normalizeData(obj, parsed.data, { unknown: opts.unknown ?? "reject", requireAll: true }));
+  const requestedOwner = defaultOwner(actor, parsed.ownerId);
+  await assertOwnerAssignable(actor, [requestedOwner]);
+  const source = opts.source ?? actor.via;
 
   return db.transaction(async (tx) => {
+    const scope: HookScope = { actor, obj, tx, source, upsert: !!opts.upsert };
+    const draft: CreateRow = { index: 0, data: normalized, ownerId: requestedOwner, requestedOwnerId: parsed.ownerId };
+    await runBeforeCreate(scope, [draft]);
+    const data = mergeData({}, draft.data);
+    const ownerId = draft.ownerId;
     const [row] = await tx
       .insert(records)
       .values({
@@ -171,14 +184,15 @@ export async function createRecord(actor: Actor, objectKey: string, input: Recor
         ownerId,
         searchText: buildSearchText(obj, data),
         createdBy: actor.userId,
-        source: opts.source ?? actor.via,
+        source,
       })
       .returning({ id: records.id });
     await claimKeys(tx, obj.id, row.id, extractKeys(obj, data));
-    await logActivities(tx, actor, [{ recordId: row.id, type: "created", payload: { source: opts.source ?? actor.via } }]);
+    const extra = await runAfterWrite(scope, { created: [{ id: row.id, data, ownerId, before: null, changes: {} }], updated: [] });
+    await logActivities(tx, actor, [{ recordId: row.id, type: "created", payload: { source } }, ...extra.activities]);
     const record = await reload(tx, obj, row.id);
     // Same transaction as the write: an event exists if and only if the change committed.
-    await enqueueEvents(tx, actor.workspaceId, [{ type: "record.created", objectKey: obj.key, data: { record } }]);
+    await enqueueEvents(tx, actor.workspaceId, [{ type: "record.created", objectKey: obj.key, data: { record } }, ...extra.events]);
     return record;
   });
 }
@@ -197,11 +211,28 @@ export async function updateRecord(actor: Actor, objectKey: string, id: string, 
   return db.transaction(async (tx) => {
     const events: DomainEvent[] = [];
     const current = await loadRow(tx, actor, obj, id, true);
-    const next = mergeData(current.data, patch);
+    const scope: HookScope = { actor, obj, tx, source: opts.source ?? actor.via, upsert: !!opts.upsert };
+    const draft: UpdateRow = {
+      index: 0,
+      id,
+      current: { data: current.data, ownerId: current.owner_id },
+      patch,
+      data: mergeData(current.data, patch),
+      ownerId: ownerChange ? (parsed.ownerId ?? null) : current.owner_id,
+      requestedOwnerId: parsed.ownerId,
+    };
+    await runBeforeUpdate(scope, [draft]);
+    const next = mergeData({}, draft.data);
     for (const f of obj.fields) if (f.required && next[f.key] == null) throw new AppError("validation_failed", `${f.key} is required`, { fields: { [f.key]: "is required" } });
     const changes = diffData(current.data, next);
-    const ownerChanged = ownerChange && parsed.ownerId !== current.owner_id;
-    if (!Object.keys(changes).length && !ownerChanged) return reload(tx, obj, id);
+    const ownerChanged = draft.ownerId !== current.owner_id;
+    const before = { data: current.data, ownerId: current.owner_id };
+    if (!Object.keys(changes).length && !ownerChanged) {
+      const extra = await runAfterWrite(scope, { created: [], updated: [{ id, data: next, ownerId: current.owner_id, before, changes: {} }] });
+      await logActivities(tx, actor, extra.activities);
+      await enqueueEvents(tx, actor.workspaceId, extra.events);
+      return reload(tx, obj, id);
+    }
 
     await syncKeys(tx, obj, id, current.data, next);
     await tx
@@ -210,7 +241,7 @@ export async function updateRecord(actor: Actor, objectKey: string, id: string, 
         data: next,
         searchText: buildSearchText(obj, next),
         updatedAt: new Date(),
-        ...(ownerChanged ? { ownerId: parsed.ownerId ?? null } : {}),
+        ...(ownerChanged ? { ownerId: draft.ownerId } : {}),
       })
       .where(eq(records.id, id));
 
@@ -219,19 +250,16 @@ export async function updateRecord(actor: Actor, objectKey: string, id: string, 
     const fieldChanges = Object.fromEntries(Object.entries(changes).filter(([k]) => k !== stageField(obj)?.key));
     if (Object.keys(fieldChanges).length) acts.push({ recordId: id, type: "updated", payload: { changes: fieldChanges } });
     if (stage) acts.push(stage.activity);
-    if (ownerChanged) acts.push({ recordId: id, type: "owner_changed", payload: { from: current.owner_id, to: parsed.ownerId ?? null } });
-    await logActivities(tx, actor, acts);
+    if (ownerChanged) acts.push({ recordId: id, type: "owner_changed", payload: { from: current.owner_id, to: draft.ownerId } });
+    const extra = await runAfterWrite(scope, { created: [], updated: [{ id, data: next, ownerId: draft.ownerId, before, changes }] });
+    await logActivities(tx, actor, [...acts, ...extra.activities]);
 
     events.push({ type: "record.updated", objectKey: obj.key, data: { recordId: id, changes } });
     if (stage) events.push({ type: "record.stage_changed", objectKey: obj.key, data: { recordId: id, from: stage.from, to: stage.to } });
 
     const record = await reload(tx, obj, id);
     // Attach the fresh record so consumers never need a follow-up GET; enqueued before commit.
-    await enqueueEvents(
-      tx,
-      actor.workspaceId,
-      events.map((e) => ({ ...e, data: { ...(e.data as object), record } })),
-    );
+    await enqueueEvents(tx, actor.workspaceId, [...events.map((e) => ({ ...e, data: { ...(e.data as object), record } })), ...extra.events]);
     return record;
   });
 }
@@ -259,14 +287,15 @@ export async function upsertRecord(actor: Actor, objectKey: string, input: Recor
 
   const match = async () => [...(await findByKeys(db, obj.id, keys)).values()][0];
   const existing = await match();
-  if (existing) return { record: await updateRecord(actor, objectKey, existing, { data: normalized, ...ownerPatch(actor, parsed.ownerId) }, opts), created: false };
+  const writeOpts = { ...opts, upsert: true };
+  if (existing) return { record: await updateRecord(actor, objectKey, existing, { data: normalized, ...ownerPatch(actor, parsed.ownerId) }, writeOpts), created: false };
   try {
-    return { record: await createRecord(actor, objectKey, { data: normalized, ownerId: parsed.ownerId }, opts), created: true };
+    return { record: await createRecord(actor, objectKey, { data: normalized, ownerId: parsed.ownerId }, writeOpts), created: true };
   } catch (e) {
     // Lost a race with a concurrent insert of the same key: fall back to update.
     const raced = e instanceof AppError && e.code === "conflict" ? await match() : undefined;
     if (!raced) throw e;
-    return { record: await updateRecord(actor, objectKey, raced, { data: normalized, ...ownerPatch(actor, parsed.ownerId) }, opts), created: false };
+    return { record: await updateRecord(actor, objectKey, raced, { data: normalized, ...ownerPatch(actor, parsed.ownerId) }, writeOpts), created: false };
   }
 }
 
