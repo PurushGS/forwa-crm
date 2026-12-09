@@ -7,9 +7,11 @@ import type {
   InboundWebhook,
   ListMeta,
   Me,
+  Notification,
   ObjectDef,
   OutboundWebhook,
   Role,
+  Team,
   User,
   ViewFilter,
 } from "./types";
@@ -90,6 +92,18 @@ export const api = {
     list: () => request<User[]>("/api/v1/users"),
     create: (input: { name: string; email: string; role: Role; password: string }) =>
       request<User>("/api/v1/users", { method: "POST", body: json(input) }),
+  },
+  teams: {
+    list: () => request<Team[]>("/api/v1/teams"),
+    create: (input: { name: string; leadUserId?: string | null; memberIds?: string[] }) => request<Team>("/api/v1/teams", { method: "POST", body: json(input) }),
+    update: (id: string, input: { name?: string; leadUserId?: string | null; memberIds?: string[] }) =>
+      request<Team>(`/api/v1/teams/${id}`, { method: "PATCH", body: json(input) }),
+    remove: (id: string) => request<void>(`/api/v1/teams/${id}`, { method: "DELETE" }),
+  },
+  notifications: {
+    list: (params: { unread?: boolean; limit?: number } = {}) =>
+      request<Notification[], { unread: number }>(`/api/v1/notifications${qs({ unread: params.unread ? 1 : undefined, limit: params.limit })}`),
+    markRead: (input: { ids: string[] } | { all: true }) => request<{ updated: number }>("/api/v1/notifications/read", { method: "POST", body: json(input) }),
   },
   objects: {
     list: () => request<ObjectDef[]>("/api/v1/objects"),

@@ -8,6 +8,7 @@ import { Avatar, MenuItem, MenuLabel, MenuSeparator, Popover } from "@/component
 import { api } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
 import { useApp } from "./app-context";
+import { NotificationsBell } from "./notifications-bell";
 import { ObjectIcon } from "./object-icon";
 
 function NavLink({ href, icon, children, active }: { href: string; icon?: React.ReactNode; children: React.ReactNode; active?: boolean }) {
@@ -56,7 +57,8 @@ export function Sidebar() {
         <div className="flex size-6 items-center justify-center rounded-md bg-accent text-[11px] font-bold text-accent-fg">
           {me.workspace.name.slice(0, 1).toUpperCase()}
         </div>
-        <span className="truncate text-[13px] font-semibold tracking-tight">{me.workspace.name}</span>
+        <span className="min-w-0 flex-1 truncate text-[13px] font-semibold tracking-tight">{me.workspace.name}</span>
+        <NotificationsBell />
       </div>
 
       <div className="scrollbar-thin flex-1 overflow-y-auto px-2.5 pb-3">

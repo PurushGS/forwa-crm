@@ -68,6 +68,7 @@ describe("notifications", () => {
     expect(items.map((n) => n.title).sort()).toEqual(["Lead enquired again", "New lead"]);
 
     const first = items.find((n) => n.recordId === lead.id)!;
+    expect(first).toMatchObject({ objectKey: "lead", type: "record.assigned" });
     const read = await call(readPOST, { method: "POST", headers: agent, body: { ids: [first.id] } });
     expect(read.json?.data).toEqual({ updated: 1 });
     const unread = await call(notificationsGET, { headers: agent, path: "/api/v1/notifications?unread=1" });

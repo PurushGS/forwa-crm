@@ -3,7 +3,7 @@ import { z } from "zod";
 import type { Actor } from "../../auth/actor";
 import type { DbOrTx } from "../../db/client";
 import { db } from "../../db/client";
-import { notifications } from "../../db/schema";
+import { notifications, objects, records } from "../../db/schema";
 
 export type NewNotification = {
   userId: string | null | undefined;
@@ -25,12 +25,14 @@ export async function notify(tx: DbOrTx, workspaceId: string, items: NewNotifica
   for (let i = 0; i < rows.length; i += 1000) await tx.insert(notifications).values(rows.slice(i, i + 1000));
 }
 
-const serialize = (n: typeof notifications.$inferSelect) => ({
+const serialize = (n: typeof notifications.$inferSelect, objectKey: string | null) => ({
   id: n.id,
   type: n.type,
   title: n.title,
   body: n.body,
   recordId: n.recordId,
+  /** With recordId, enough to link to /o/{objectKey}/{recordId}. */
+  objectKey,
   readAt: n.readAt?.toISOString() ?? null,
   createdAt: n.createdAt.toISOString(),
 });
@@ -44,14 +46,16 @@ export async function listNotifications(actor: Actor, opts: { unread?: boolean; 
   const limit = Math.min(100, Math.max(1, opts.limit ?? 30));
   const [rows, [{ n }]] = await Promise.all([
     db
-      .select()
+      .select({ n: notifications, objectKey: objects.key })
       .from(notifications)
+      .leftJoin(records, eq(records.id, notifications.recordId))
+      .leftJoin(objects, eq(objects.id, records.objectId))
       .where(and(mine(actor), opts.unread ? isNull(notifications.readAt) : undefined))
       .orderBy(desc(notifications.createdAt))
       .limit(limit),
     db.select({ n: count() }).from(notifications).where(and(mine(actor), isNull(notifications.readAt))),
   ]);
-  return { items: rows.map(serialize), unread: n };
+  return { items: rows.map((r) => serialize(r.n, r.objectKey)), unread: n };
 }
 
 export const markReadSchema = z.union([z.object({ ids: z.array(z.uuid()).min(1).max(500) }), z.object({ all: z.literal(true) })]);
