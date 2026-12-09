@@ -107,8 +107,15 @@ For each branch:
 |---|---|---|
 | A access | `feat/access` · `../crm-access` | **Done**, all gates green (154 tests). Ready to merge. |
 | B governance | `feat/governance` · `../crm-governance` | **Done**, all gates green (141 tests). Ready to merge. |
-| C routing | `feat/routing` · `../crm-routing` | Paused mid-build → WIP commit; see `docs/v0.1.1/progress/routing.md` in that worktree. |
+| C routing | `feat/routing` · `../crm-routing` | **Built, not fully verified** (WIP `b47e4c5`). Typecheck + lint green, 11 routing tests green; full suite 143/145 — 2 `tests/query.test.ts` plan assertions fail (pass alone; suspected planner stats after the 40k-row perf test). Remaining: settle that, `pnpm build`, `pnpm db:upgrade`, curl smoke on 3303. See `docs/v0.1.1/progress/routing.md` there. |
 | D sales-flow | `feat/sales-flow` · `../crm-sales-flow` | **Done**, all gates green (149 tests); no migration (metadata fields + hooks + upgrade step). Ready to merge. After merge: switch the "Untouched" chip to C's `first_touch_at`. |
 | E capture | `feat/capture` · `../crm-capture` | **Done**, all gates green (157 tests); finished before the pause. Nothing lost in the stash incident (backup `23a084b`). Ready to merge. |
 
 **To resume (any LLM):** finish C, D, E from their progress files (each in its own worktree, own DBs `forwa_crm_<slug>`, ports 3303–3305; never `git stash`). Then merge into `main` in order A → B → C → D → E, renumbering migrations, and run the gates + Codex e2e (`docs/qa/`). Integration follow-ups: set `teamId: key.teamId` in `resolveActor` (B↔A), switch audit endpoints to `audit.read` and large-export recipients to `usersWithPermission` (B↔A), and port any `buildWhere`/`records.read_all` callers in C/D/E to A's `recordAccess`/`scopeOf`.
+
+**Merge watch-outs found at pause:**
+- *Three different "read-only field" mechanisms:* C added a `fields.read_only` column (`FieldDef.readOnly`), D added `config.readOnly` / `config.deprecated`, E marks its counters read-only via hooks. Unify on ONE (recommend C's column, migrate D's config flag into it) during merge.
+- *Two system-update helpers:* C `records/system.ts` (skips hooks/audit/events) vs D `records/system-patch.ts` (runs hooks, emits `record.updated`, no audit row). Keep both semantics but under one module with an explicit option.
+- *Both C and D edit `activities/service.ts` `addActivity`* (C: first-touch/TAT; D: dispositions + DND block). Compose, don't pick one.
+- *D's "Untouched" chip* should switch to C's `first_touch_at is empty`.
+- *Flaky `tests/query.test.ts` plan checks* were seen in B, D and C — run `analyze records` in the test before the EXPLAIN assertions.
