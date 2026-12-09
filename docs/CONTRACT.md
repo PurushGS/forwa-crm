@@ -41,6 +41,16 @@ Additive only:
 - `GET /api/v1/notifications?unread=1&limit=30` → `{data: Notification[], meta: {unread}}`, where `Notification = {id, type, title, body, recordId, objectKey, readAt, createdAt}`. Returns the acting user's own notifications; API keys get an empty list. `POST /api/v1/notifications/read` `{ids: uuid[]}` or `{all: true}` → `{data: {updated}}`.
 - `User` gains `teamId` and `available`. API keys gain `kind` (`user` by default; semantics are owned by F5).
 
+## v0.1.1 additions (access: F1 team scope, F2 roles, F3 locked views)
+
+- **Roles are data.** `RoleDef = {key, name, permissions: Permission[], recordScope: "own"|"team"|"all", isSystem}`. Built-ins: `admin` (everything, all; immutable), `manager` (all), `agent` (own), `marketing` (all; no export by default), `team_lead` (team; write + reassign), `ops` / `finance` / `leadership` (all; read-only). Export is granted to admin and manager only by default. Permissions: `records.write records.delete records.import records.export records.reassign schema.manage users.manage integrations.manage views.manage_shared audit.read`. `records.read_all` is gone: visibility is the role's `recordScope`.
+- `GET /api/v1/roles` (any user) → `{data: RoleDef[]}`. `POST` (users.manage) `{key, name, permissions?, recordScope?}` → 201 (409 duplicate key). `GET|PATCH|DELETE /api/v1/roles/:key`; PATCH `{name?, permissions?, recordScope?}` takes effect on the next request; the admin role's permissions and scope can't change (422); built-in roles can't be deleted (422); a role used by a user or live API key can't be deleted (409).
+- `User.role` and `ApiKey.role` are any role key of the workspace (unknown key → 422). `POST /api/v1/users` accepts `teamId?`. New `PATCH /api/v1/users/:id` (users.manage) `{name?, role?, teamId?, active?}`; you can't change your own role or deactivate yourself (422).
+- `GET /api/v1/me` adds `user.teamId` and `scope`; `permissions` comes from the workspace's role row.
+- **Record visibility** (every path: list, get, update, delete, bulk, search, export, activities, tasks, MCP): `own` = owner is me; `team` = owner is me or a member of my team or of a team I lead (API key actors with a team: that team's members); `all` = everything. Out-of-scope records are 404. Holders of `records.reassign` with a non-`all` scope can only assign owners inside their scope (403 otherwise). Tasks follow the same scope on their assignee.
+- **Views** gain `assignedRoleKeys: string[]`, `assignedTeamIds: uuid[]`, `locked: boolean` (setting any needs `views.manage_shared`, else 403; a locked view must be assigned to at least one role or team, 422). A view is visible if shared, mine, or assigned to my role or team. `GET /api/v1/views` lists views assigned to the caller across objects.
+- **Locked views** assigned to the caller's role or team are mandatory filters on every read path for that object, counts included. Several locked views: a record matching ANY of them is visible (OR between views), always AND-ed with the scope. Caller filters and `viewId` can only narrow further. List responses carry `meta.locked: [{id, name}]` when locked views apply. Only `views.manage_shared` holders can edit or delete an assigned/locked view.
+
 ## Layering (strict)
 
 ```
