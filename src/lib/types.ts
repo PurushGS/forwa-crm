@@ -49,6 +49,8 @@ export type FieldDef = {
   isUnique: boolean;
   isSystem: boolean;
   showInTable: boolean;
+  /** Server-maintained (first_touch_at...): never editable in the UI. */
+  readOnly?: boolean;
   position: number;
 };
 
@@ -99,6 +101,18 @@ export type FilterOp =
   | "is_empty"
   | "not_empty";
 
+export type RoutingSource = "ui" | "api_key" | "webhook" | "import" | "mcp";
+export const ROUTING_SOURCES: RoutingSource[] = ["ui", "api_key", "webhook", "import", "mcp"];
+export type RoutingRule = {
+  objectKey: string;
+  enabled: boolean;
+  teamId: string | null;
+  fallbackOwnerId: string | null;
+  applyToSources: RoutingSource[];
+  onlyAvailable: boolean;
+  updatedAt: string | null;
+};
+
 export type ViewFilter = { field: string; op: FilterOp; value?: unknown };
 export type ViewSort = { field: string; dir: "asc" | "desc" };
 
@@ -108,6 +122,7 @@ export type ActivityType =
   | "updated"
   | "stage_changed"
   | "owner_changed"
+  | "assigned"
   | "note"
   | "call"
   | "email"

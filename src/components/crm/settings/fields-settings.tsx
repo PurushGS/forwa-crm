@@ -283,6 +283,7 @@ export function FieldsSettings() {
                   {f.required && <Badge tone="amber">required</Badge>}
                   {f.isUnique && <Badge tone="teal">unique</Badge>}
                   {f.key === object.primaryField && <Badge tone="indigo">primary</Badge>}
+                  {f.readOnly && <Badge tone="slate">read-only</Badge>}
                 </div>
                 <div className="mt-0.5 flex items-center gap-2 text-[12px] text-fg-muted">
                   <code className="font-mono">{f.key}</code>

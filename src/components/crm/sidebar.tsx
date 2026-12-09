@@ -3,8 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { LogOut, Moon, Settings, Sun, Upload } from "lucide-react";
-import { Avatar, MenuItem, MenuLabel, MenuSeparator, Popover } from "@/components/ui";
+import { CircleCheck, CircleSlash, LogOut, Moon, Settings, Sun, Upload } from "lucide-react";
+import { Avatar, MenuItem, MenuLabel, MenuSeparator, Popover, toast } from "@/components/ui";
 import { api } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
 import { useApp } from "./app-context";
@@ -40,11 +40,28 @@ function useTheme() {
   return { dark, toggle };
 }
 
+/** Check-in/out for lead routing: unavailable users are skipped by round-robin. */
+function useAvailability(initial: boolean) {
+  const [available, setAvailable] = useState(initial);
+  const toggle = async () => {
+    const next = !available;
+    setAvailable(next);
+    try {
+      setAvailable((await api.setAvailability(next)).data.available);
+    } catch (e) {
+      setAvailable(!next);
+      toast.error(e instanceof Error ? e.message : "Could not update availability");
+    }
+  };
+  return { available, toggle };
+}
+
 export function Sidebar() {
   const { me, objects, can } = useApp();
   const pathname = usePathname();
   const router = useRouter();
   const { dark, toggle } = useTheme();
+  const availability = useAvailability(me.user.available ?? true);
 
   const logout = async () => {
     await api.auth.logout().catch(() => {});
@@ -91,7 +108,13 @@ export function Sidebar() {
           className="top-auto bottom-full mb-1 w-56"
           trigger={({ toggle: t }) => (
             <button onClick={t} className="flex h-10 w-full items-center gap-2.5 rounded-lg px-2.5 text-left hover:bg-hover">
-              <Avatar name={me.user.name} />
+              <span className="relative">
+                <Avatar name={me.user.name} />
+                <span
+                  title={availability.available ? "Available for new leads" : "Not taking new leads"}
+                  className={cn("absolute -right-0.5 -bottom-0.5 size-2.5 rounded-full border-2 border-bg", availability.available ? "bg-emerald-500" : "bg-fg-subtle")}
+                />
+              </span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[13px] font-medium">{me.user.name}</span>
                 <span className="block text-[11px] text-fg-subtle capitalize">{me.user.role}</span>
@@ -102,6 +125,14 @@ export function Sidebar() {
           {(close) => (
             <>
               <MenuLabel>{me.user.email}</MenuLabel>
+              <MenuItem
+                icon={availability.available ? <CircleCheck className="size-4 text-emerald-600" /> : <CircleSlash className="size-4" />}
+                active={availability.available}
+                onClick={availability.toggle}
+              >
+                Available for new leads
+              </MenuItem>
+              <MenuSeparator />
               <MenuItem
                 icon={dark ? <Sun className="size-4" /> : <Moon className="size-4" />}
                 onClick={() => {

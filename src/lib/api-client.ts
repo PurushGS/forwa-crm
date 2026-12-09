@@ -11,6 +11,7 @@ import type {
   ObjectDef,
   OutboundWebhook,
   Role,
+  RoutingRule,
   Team,
   User,
   ViewFilter,
@@ -88,6 +89,8 @@ export const api = {
     logout: () => request<void>("/api/auth/logout", { method: "POST" }),
   },
   me: () => request<Me>("/api/v1/me"),
+  setAvailability: (available: boolean) =>
+    request<{ available: boolean; availableChangedAt: string | null }>("/api/v1/me/availability", { method: "PATCH", body: json({ available }) }),
   users: {
     list: () => request<User[]>("/api/v1/users"),
     create: (input: { name: string; email: string; role: Role; password: string }) =>
@@ -113,6 +116,9 @@ export const api = {
       request<FieldDef>(`${obj(objectKey)}/fields`, { method: "POST", body: json(input) }),
     updateField: (objectKey: string, fieldKey: string, input: Partial<FieldDef>) =>
       request<FieldDef>(`${obj(objectKey)}/fields/${encodeURIComponent(fieldKey)}`, { method: "PATCH", body: json(input) }),
+    routing: (objectKey: string) => request<RoutingRule>(`${obj(objectKey)}/routing`),
+    setRouting: (objectKey: string, input: Omit<RoutingRule, "objectKey" | "updatedAt">) =>
+      request<RoutingRule>(`${obj(objectKey)}/routing`, { method: "PUT", body: json(input) }),
     deleteField: (objectKey: string, fieldKey: string) =>
       request<void>(`${obj(objectKey)}/fields/${encodeURIComponent(fieldKey)}`, { method: "DELETE" }),
     exportUrl: (objectKey: string, query: RecordQuery = {}) => {

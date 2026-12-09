@@ -10,6 +10,7 @@ import {
   NotebookPen,
   Phone,
   Plus,
+  Shuffle,
   Trash2,
   UserRound,
   Users,
@@ -29,6 +30,7 @@ const ICON: Record<ActivityType, React.ComponentType<{ className?: string }>> = 
   updated: FilePen,
   stage_changed: Workflow,
   owner_changed: UserRound,
+  assigned: Shuffle,
   note: NotebookPen,
   call: Phone,
   email: Mail,
@@ -86,6 +88,13 @@ function Summary({ a, object }: { a: Activity; object: ObjectDef }) {
         <span>
           changed owner from <b className="font-medium">{userById(p.from as string)?.name ?? "Unassigned"}</b> to{" "}
           <b className="font-medium">{userById(p.to as string)?.name ?? "Unassigned"}</b>
+        </span>
+      );
+    case "assigned":
+      return (
+        <span>
+          assigned to <b className="font-medium">{userById(p.to as string)?.name ?? "Unassigned"}</b>
+          <span className="text-fg-subtle"> by {p.fallback ? "routing (fallback owner)" : "round-robin routing"}</span>
         </span>
       );
     case "updated": {
