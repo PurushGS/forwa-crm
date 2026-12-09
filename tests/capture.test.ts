@@ -1,5 +1,5 @@
 import { and, eq, sql, TransactionRollbackError } from "drizzle-orm";
-import { beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { POST as hookPOST } from "@/app/api/hooks/[token]/route";
 import { POST as bulkPOST } from "@/app/api/v1/objects/[object]/records/bulk/route";
 import { PATCH as recordPATCH } from "@/app/api/v1/objects/[object]/records/[id]/route";
@@ -20,7 +20,7 @@ import { createRecord, getRecord, listRecords, updateRecord, upsertRecord } from
 import { buildSearchDigits } from "@/server/modules/records/values";
 import { searchRecords } from "@/server/modules/search/service";
 import { createInbound } from "@/server/modules/webhooks/inbound";
-import { createOutbound } from "@/server/modules/webhooks/outbound";
+import { createOutbound, deleteOutbound } from "@/server/modules/webhooks/outbound";
 import { call, csvStream, setupWorkspace, type TestWorkspace } from "./helpers";
 
 let ws: TestWorkspace;
@@ -29,6 +29,14 @@ beforeAll(async () => {
   ws = await setupWorkspace();
   subId = (await createOutbound(ws.admin, { name: "Re-enquiries", url: "http://127.0.0.1:9/hook", events: ["record.re_enquired"], objectKeys: ["lead"] })).id;
 });
+// The dispatcher claims due deliveries from every workspace; don't leave undeliverable ones for other test files.
+const dropSubscription = async () => {
+  if (!subId) return;
+  await db.delete(webhookDeliveries).where(eq(webhookDeliveries.subscriptionId, subId));
+  await deleteOutbound(ws.admin, subId);
+  subId = "";
+};
+afterAll(dropSubscription);
 
 const inbox = (userIndex: number) =>
   db
@@ -205,6 +213,7 @@ describe("F13 re-enquiry", () => {
     const n1 = (await inbox(1)).slice(before1);
     expect(n1.map((n) => n.title)).toEqual(["Bulk B1 enquired again via google (2nd time)"]);
     expect((await reEnquiredEvents()).filter((e) => [...a, b].some((r) => r.id === e.data.recordId))).toHaveLength(4);
+    await dropSubscription();
   });
 
   it("CSV re-import: counts every row again with one notification per owner per batch", async () => {
